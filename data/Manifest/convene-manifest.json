@@ -1,144 +1,184 @@
 {
-  "version": "3.8",
+  "version": "4.0",
   "phases": [
     {
       "phase": 1,
-      "start": "2026-11-12T11:00:00+08:00",
-      "end": "2026-12-03T09:59:00+08:00",
+      "start": "2026-12-22T11:00:00+08:00",
+      "end": "2027-01-14T09:59:00+08:00",
       "banners": [
         {
-          "id": "3.8-p1-lily",
+          "id": "4.0-p1-anna",
           "category": "resonator",
           "type": "featured",
-          "name": "Lily",
-          "featured": ["Lily"],
-          "art": "/banner/Character/Lily.webp"
+          "name": "Anna",
+          "featured": [
+            "Anna"
+          ],
+          "art": "/banner/Character/Anna.webp"
         },
         {
-          "id": "3.8-p1-lullaby",
+          "id": "4.0-p1-nightmare-desire",
           "category": "weapon",
           "type": "featured",
-          "name": "Lullaby",
-          "featured": ["Lullaby"],
-          "art": "/banner/Weapons/Lullaby.webp"
+          "name": "Nightmare Desire",
+          "featured": [
+            "Nightmare Desire"
+          ],
+          "art": "/banner/Weapons/Nightmare Desire.webp"
         },
         {
-          "id": "3.8-p1-sigrika",
+          "id": "4.0-p1-aemeath",
           "category": "resonator",
           "type": "rerun",
-          "name": "Sigrika",
-          "featured": ["Sigrika"],
-          "art": "/banner/Character/Sigrika.webp"
+          "name": "Aemeath",
+          "featured": [
+            "Aemeath"
+          ],
+          "art": "/banner/Character/Aemeath.webp"
         },
         {
-          "id": "3.8-p1-qiuyuan",
+          "id": "4.0-p1-mornye",
           "category": "resonator",
           "type": "rerun",
-          "name": "Qiuyuan",
-          "featured": ["Qiuyuan"],
-          "art": "/banner/Character/Qiuyuan.webp"
+          "name": "Mornye",
+          "featured": [
+            "Mornye"
+          ],
+          "art": "/banner/Character/Mornye.webp"
         },
         {
-          "id": "3.8-p1-ages-of-harvest",
+          "id": "4.0-p1-everbright-polestar",
           "category": "weapon",
           "type": "rerun",
-          "name": "Ages of Harvest",
-          "featured": ["Ages of Harvest"],
-          "art": "/banner/Weapons/Ages of Harvest.webp"
+          "name": "Everbright Polestar",
+          "featured": [
+            "Everbright Polestar"
+          ],
+          "art": "/banner/Weapons/Everbright Polestar.webp"
         },
         {
-          "id": "3.8-p1-solsworn-ciphers",
+          "id": "4.0-p1-starfield-calibrator",
           "category": "weapon",
           "type": "rerun",
-          "name": "Solsworn Ciphers",
-          "featured": ["Solsworn Ciphers"],
-          "art": "/banner/Weapons/Solsworn Ciphers.webp"
-        },
-        {
-          "id": "3.8-p1-emerald-sentence",
-          "category": "weapon",
-          "type": "rerun",
-          "name": "Emerald Sentence",
-          "featured": ["Emerald Sentence"],
-          "art": "/banner/Weapons/Emerald Sentence.webp"
+          "name": "Starfield Calibrator",
+          "featured": [
+            "Starfield Calibrator"
+          ],
+          "art": "/banner/Weapons/Starfield Calibrator.webp"
         }
       ]
     },
     {
       "phase": 2,
-      "start": "2026-12-03T09:59:00+08:00",
-      "end": "2026-12-21T07:00:00+08:00",
+      "start": "2027-01-14T09:59:00+08:00",
+      "end": "2027-02-01T07:00:00+08:00",
       "banners": [
         {
-          "id": "3.8-p2-yangyang-xuanling",
+          "id": "4.0-p2-lucielle",
+          "category": "resonator",
+          "type": "featured",
+          "name": "Lucielle",
+          "featured": [
+            "Lucielle"
+          ],
+          "art": "/banner/Character/Lucielle.webp"
+        },
+        {
+          "id": "4.0-p2-meow",
+          "category": "weapon",
+          "type": "featured",
+          "name": "Meow",
+          "featured": [
+            "Meow"
+          ],
+          "art": "/banner/Weapons/Meow.webp"
+        },
+        {
+          "id": "4.0-p2-qingxiao",
           "category": "resonator",
           "type": "rerun",
-          "name": "Yangyang Xuanling",
-          "featured": ["Yangyang Xuanling"],
-          "art": "/banner/Character/Yangyang Xuanling.webp"
+          "name": "Qingxiao",
+          "featured": [
+            "Qingxiao"
+          ],
+          "art": "/banner/Character/Qingxiao.webp"
         },
         {
-          "id": "3.8-p2-suisui",
+          "id": "4.0-p2-denia",
           "category": "resonator",
           "type": "rerun",
-          "name": "Suisui",
-          "featured": ["Suisui"],
-          "art": "/banner/Character/Suisui.webp"
+          "name": "Denia",
+          "featured": [
+            "Denia"
+          ],
+          "art": "/banner/Character/Denia.webp"
         },
         {
-          "id": "3.8-p2-hiyuki",
-          "category": "resonator",
-          "type": "rerun",
-          "name": "Hiyuki",
-          "featured": ["Hiyuki"],
-          "art": "/banner/Character/Hiyuki.webp"
-        },
-        {
-          "id": "3.8-p2-azure-oath",
+          "id": "4.0-p2-glint-of-clouds",
           "category": "weapon",
           "type": "rerun",
-          "name": "Azure Oath",
-          "featured": ["Azure Oath"],
-          "art": "/banner/Weapons/Azure Oath.webp"
+          "name": "Glint of Clouds",
+          "featured": [
+            "Glint of Clouds"
+          ],
+          "art": "/banner/Weapons/Glint of Clouds.webp"
         },
         {
-          "id": "3.8-p2-firstlight-s-herald",
+          "id": "4.0-p2-forged-dwarf-star",
           "category": "weapon",
           "type": "rerun",
-          "name": "Firstlight's Herald",
-          "featured": ["Firstlight's Herald"],
-          "art": "/banner/Weapons/Firstlight's Herald.webp"
-        },
-        {
-          "id": "3.8-p2-frostburn",
-          "category": "weapon",
-          "type": "rerun",
-          "name": "Frostburn",
-          "featured": ["Frostburn"],
-          "art": "/banner/Weapons/Frostburn.webp"
+          "name": "Forged Dwarf Star",
+          "featured": [
+            "Forged Dwarf Star"
+          ],
+          "art": "/banner/Weapons/Forged Dwarf Star.webp"
         }
       ]
     },
     {
       "phase": 3,
-      "start": "2026-11-12T11:00:00+08:00",
-      "end": "2026-12-21T07:00:00+08:00",
+      "start": "2026-12-22T11:00:00+08:00",
+      "end": "2027-02-01T07:00:00+08:00",
       "banners": [
         {
-          "id": "3.8-p3-reverb-resonators",
+          "id": "4.0-p3-lucy",
           "category": "resonator",
-          "type": "featured",
-          "name": "Reverb Resonators",
-          "featured": ["Camellya", "Roccia", "Phoebe", "Brant"],
-          "art": "/banner/Character/Reverb Resonators.webp"
+          "type": "rerun",
+          "name": "Lucy",
+          "featured": [
+            "Lucy"
+          ],
+          "art": "/banner/Character/Lucy.webp"
         },
         {
-          "id": "3.8-p3-reverb-weapons",
+          "id": "4.0-p3-spectral-trigger",
           "category": "weapon",
-          "type": "featured",
-          "name": "Reverb Weapons",
-          "featured": ["Red Spring", "Tragicomedy", "Luminous Hymn", "Unflickering Valor"],
-          "art": "/banner/Weapons/Reverb Weapons.webp"
+          "type": "rerun",
+          "name": "Spectral Trigger",
+          "featured": [
+            "Spectral Trigger"
+          ],
+          "art": "/banner/Weapons/Spectral Trigger.webp"
+        },
+        {
+          "id": "4.0-p3-rebecca",
+          "category": "resonator",
+          "type": "rerun",
+          "name": "Rebecca",
+          "featured": [
+            "Rebecca"
+          ],
+          "art": "/banner/Character/Rebecca.webp"
+        },
+        {
+          "id": "4.0-p3-skull-thrasher",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Skull Thrasher",
+          "featured": [
+            "Skull Thrasher"
+          ],
+          "art": "/banner/Weapons/Skull Thrasher.webp"
         }
       ]
     }
