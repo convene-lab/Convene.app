@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="150" viewBox="0 0 620 150">
+  <title>Convene</title>
+
+  <style>
+    .con {
+      fill: hsl(240 6% 10%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .con {
+        fill: hsl(240 5% 96%);
+      }
+    }
+  </style>
+
+  <text
+    x="310"
+    y="105"
+    text-anchor="middle"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="92"
+    font-weight="700"
+    letter-spacing="-4"><tspan class="con">CON</tspan><tspan fill="hsl(7 44% 55%)">VENE</tspan></text>
+</svg>

@@ -1,0 +1,146 @@
+{
+  "version": "3.8",
+  "phases": [
+    {
+      "phase": 1,
+      "start": "2026-11-12T11:00:00+08:00",
+      "end": "2026-12-03T09:59:00+08:00",
+      "banners": [
+        {
+          "id": "3.8-p1-lily",
+          "category": "resonator",
+          "type": "featured",
+          "name": "Lily",
+          "featured": ["Lily"],
+          "art": "/banner/Character/Lily.webp"
+        },
+        {
+          "id": "3.8-p1-lullaby",
+          "category": "weapon",
+          "type": "featured",
+          "name": "Lullaby",
+          "featured": ["Lullaby"],
+          "art": "/banner/Weapons/Lullaby.webp"
+        },
+        {
+          "id": "3.8-p1-sigrika",
+          "category": "resonator",
+          "type": "rerun",
+          "name": "Sigrika",
+          "featured": ["Sigrika"],
+          "art": "/banner/Character/Sigrika.webp"
+        },
+        {
+          "id": "3.8-p1-qiuyuan",
+          "category": "resonator",
+          "type": "rerun",
+          "name": "Qiuyuan",
+          "featured": ["Qiuyuan"],
+          "art": "/banner/Character/Qiuyuan.webp"
+        },
+        {
+          "id": "3.8-p1-ages-of-harvest",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Ages of Harvest",
+          "featured": ["Ages of Harvest"],
+          "art": "/banner/Weapons/Ages of Harvest.webp"
+        },
+        {
+          "id": "3.8-p1-solsworn-ciphers",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Solsworn Ciphers",
+          "featured": ["Solsworn Ciphers"],
+          "art": "/banner/Weapons/Solsworn Ciphers.webp"
+        },
+        {
+          "id": "3.8-p1-emerald-sentence",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Emerald Sentence",
+          "featured": ["Emerald Sentence"],
+          "art": "/banner/Weapons/Emerald Sentence.webp"
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "start": "2026-12-03T09:59:00+08:00",
+      "end": "2026-12-21T07:00:00+08:00",
+      "banners": [
+        {
+          "id": "3.8-p2-yangyang-xuanling",
+          "category": "resonator",
+          "type": "rerun",
+          "name": "Yangyang Xuanling",
+          "featured": ["Yangyang Xuanling"],
+          "art": "/banner/Character/Yangyang Xuanling.webp"
+        },
+        {
+          "id": "3.8-p2-suisui",
+          "category": "resonator",
+          "type": "rerun",
+          "name": "Suisui",
+          "featured": ["Suisui"],
+          "art": "/banner/Character/Suisui.webp"
+        },
+        {
+          "id": "3.8-p2-hiyuki",
+          "category": "resonator",
+          "type": "rerun",
+          "name": "Hiyuki",
+          "featured": ["Hiyuki"],
+          "art": "/banner/Character/Hiyuki.webp"
+        },
+        {
+          "id": "3.8-p2-azure-oath",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Azure Oath",
+          "featured": ["Azure Oath"],
+          "art": "/banner/Weapons/Azure Oath.webp"
+        },
+        {
+          "id": "3.8-p2-firstlight-s-herald",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Firstlight's Herald",
+          "featured": ["Firstlight's Herald"],
+          "art": "/banner/Weapons/Firstlight's Herald.webp"
+        },
+        {
+          "id": "3.8-p2-frostburn",
+          "category": "weapon",
+          "type": "rerun",
+          "name": "Frostburn",
+          "featured": ["Frostburn"],
+          "art": "/banner/Weapons/Frostburn.webp"
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "start": "2026-11-12T11:00:00+08:00",
+      "end": "2026-12-21T07:00:00+08:00",
+      "banners": [
+        {
+          "id": "3.8-p3-reverb-resonators",
+          "category": "resonator",
+          "type": "featured",
+          "name": "Reverb Resonators",
+          "featured": ["Camellya", "Roccia", "Phoebe", "Brant"],
+          "art": "/banner/Character/Reverb Resonators.webp"
+        },
+        {
+          "id": "3.8-p3-reverb-weapons",
+          "category": "weapon",
+          "type": "featured",
+          "name": "Reverb Weapons",
+          "featured": ["Red Spring", "Tragicomedy", "Luminous Hymn", "Unflickering Valor"],
+          "art": "/banner/Weapons/Reverb Weapons.webp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,678 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 210 12% 5%;
+  --surface: 214 14% 8%;
+  --surface-2: 214 13% 11%;
+  --surface-3: 214 12% 14%;
+  --surface-4: 214 11% 17%;
+
+  --border: 213 9% 58%;
+  --border-mid: 213 9% 58%;
+  --border-alpha: 0.16;
+  --border-mid-alpha: 0.26;
+  --border-hi: 220 90% 68%;
+
+  --accent: 220 78% 58%;
+  --accent-fg: 220 90% 72%;
+  --accent-solid: 220 78% 58%;
+  --accent-dim-alpha: 0.10;
+  --accent-mid-alpha: 0.20;
+  --accent-border-alpha: 0.25;
+  --accent-active-alpha: 0.25;
+  --accent-pulse-alpha: 0.35;
+
+  --text-hi: 216 24% 96%;
+  --text-mid: 213 10% 73%;
+  --text-lo: 213 9% 58%;
+
+  --gold: 40 67% 69%;
+  --violet: 255 92% 76%;
+  --steel: 215 16% 62%;
+  --info: 217 91% 60%;
+
+  --danger: 0 62% 61%;
+  --danger-fg: 0 62% 64%;
+  --warn: 39 66% 57%;
+  --success: 144 40% 51%;
+
+  --modal-scrim: 0 0% 0%;
+  --modal-scrim-alpha: 0.6;
+
+}
+
+html {
+  font-size: 16px;
+  overflow-y: scroll;
+  background: hsl(var(--bg));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: hsl(var(--bg));
+}
+
+/* rem stays at 16px so Tailwind spacing, radii and tap targets are the sizes they read as (h-8 = 32px).
+   Body copy keeps its 13px. */
+html,
+body {
+  color: hsl(var(--text-hi));
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body {
+  font-size: 13px;
+  background: transparent;
+}
+
+/* Prevent slashed zeros from Geist Mono */
+.font-mono,
+[class*="font-mono"],
+code,
+pre {
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
+}
+
+/* tabular-nums is still useful for column alignment (fixed digit width)
+   without reintroducing the slashed zero, so it's scoped separately from
+   the blanket "normal" reset above instead of being excluded from it. */
+.font-mono.tabular-nums,
+[class*="font-mono"].tabular-nums {
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" !important;
+}
+
+.font-mono {
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.font-sans {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--text-lo) / 0.35);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--text-lo) / 0.65);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports (-moz-appearance: none) {
+  html,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--text-lo) / 0.4) transparent;
+  }
+}
+
+/* quality colors */
+.q5 {
+  color: hsl(var(--gold));
+}
+
+.q4 {
+  color: hsl(var(--violet));
+}
+
+.q3 {
+  color: hsl(var(--steel));
+}
+
+/* tab underline */
+.tab-line::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: hsl(var(--accent));
+}
+
+/* row hover */
+.pull-row {
+  transition: background-color 0.1s;
+}
+
+.pull-row:hover {
+  background-color: hsl(var(--surface-3));
+}
+
+/* modal — darkened scrim */
+.modal-bg {
+  background-color: hsl(var(--modal-scrim) / var(--modal-scrim-alpha));
+  animation: fade 0.18s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.animate-shake {
+  animation: shake 0.45s ease-in-out both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-panel {
+  animation: up 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Page entry animations */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease both;
+}
+
+@keyframes page-pop {
+  0% {
+    transform: scale(0.82);
+  }
+
+  60% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-page-pop {
+  animation: page-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.delay-1 {
+  animation-delay: 0.05s;
+}
+
+.delay-2 {
+  animation-delay: 0.10s;
+}
+
+.delay-3 {
+  animation-delay: 0.15s;
+}
+
+.delay-4 {
+  animation-delay: 0.20s;
+}
+
+/* Collapse animation - opacity + translate only, no layout shift */
+.collapse-content {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.collapse-content.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.collapse-content.closed {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+}
+
+/* buttons */
+.btn-ghost {
+  color: hsl(var(--text-mid));
+  border: 1px solid hsl(var(--border) / var(--border-alpha));
+  background-color: hsl(var(--surface-2));
+  transition: color 0.1s, border-color 0.1s, background-color 0.1s, transform 0.08s, box-shadow 0.08s;
+}
+
+.btn-ghost:hover {
+  color: hsl(var(--text-hi));
+  border-color: hsl(var(--border-mid) / var(--border-mid-alpha));
+  background-color: hsl(var(--surface-3));
+}
+
+.btn-ghost:active {
+  transform: scale(0.96);
+  background-color: hsl(var(--surface-4));
+}
+
+.btn-primary {
+  color: hsl(var(--accent));
+  border: 1px solid hsl(var(--accent) / var(--accent-border-alpha));
+  background-color: hsl(var(--accent) / var(--accent-dim-alpha));
+  transition: background-color 0.1s, border-color 0.1s, transform 0.08s;
+}
+
+.btn-primary:hover {
+  background-color: hsl(var(--accent) / var(--accent-mid-alpha));
+  border-color: hsl(var(--border-hi) / 0.45);
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+  background-color: hsl(var(--accent) / var(--accent-active-alpha));
+}
+
+/* Solid/filled accent button: full-opacity background, dark text */
+.btn-solid {
+  color: #fff;
+  border: 1px solid hsl(var(--accent-solid));
+  background-color: hsl(var(--accent-solid));
+  transition: background-color 0.1s, border-color 0.1s, transform 0.08s, filter 0.1s;
+}
+
+.btn-solid:hover {
+  filter: brightness(1.1);
+}
+
+.btn-solid:active {
+  transform: scale(0.96);
+  filter: brightness(0.95);
+}
+
+/* All generic buttons get a press feel */
+button:not(:disabled) {
+  transition: transform 0.08s ease, opacity 0.08s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+button.no-press:not(:disabled):active {
+  transform: none;
+}
+
+@keyframes pulse-btn {
+  0% {
+    box-shadow: 0 0 0 0 hsl(var(--accent) / var(--accent-pulse-alpha));
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(0, 0, 0, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+.pulse {
+  animation: pulse-btn 2s ease infinite;
+}
+
+/* New-pulls indicator on pity cards: pop in, then a gentle ongoing breathe */
+@keyframes new-pulse-in {
+  0% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.6);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes new-pulse-breathe {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.animate-new-pulse {
+  animation:
+          new-pulse-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+          new-pulse-breathe 1.6s ease-in-out 0.4s infinite;
+}
+
+.divider {
+  height: 1px;
+  background-color: hsl(var(--border) / var(--border-alpha));
+}
+
+/* Reset countdown card label ("Daily Reset" / "Weekly Reset"). text-lo fails WCAG AA on the surfaces. */
+.reset-label {
+  color: hsl(var(--text-mid));
+}
+
+/*
+ * Accordion expand/collapse (pull table body). grid-template-rows 0fr -> 1fr
+ * animates height without JS measuring. Easing matches the rest of the app.
+ */
+.pity-track {
+  transform: translateX(calc(var(--p) * -100%));
+}
+
+@media (min-width: 768px) {
+  .pity-track {
+    transform: translateY(calc(var(--p) * -100%));
+  }
+}
+
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.acc-panel.acc-open {
+  grid-template-rows: 1fr;
+}
+
+.acc-panel-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .acc-panel,
+  .acc-panel-inner {
+    transition: none !important;
+  }
+}
+
+/* Animated "processing..." ellipsis shown while an import is in flight. */
+.animate-processing-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: processing-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes processing-dots {
+  0% {
+    content: "";
+  }
+
+  25% {
+    content: ".";
+  }
+
+  50% {
+    content: "..";
+  }
+
+  75% {
+    content: "...";
+  }
+
+  100% {
+    content: "";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-processing-dots::after {
+    animation: none;
+    content: "...";
+  }
+}
+
+/* Hamburger -> X morph. Each span rotates about its own centre. */
+.hb-icon { position: relative; width: 20px; height: 20px; display: block; }
+.hb-icon span {
+  position: absolute; left: 2px; width: 16px; height: 2px; border-radius: 2px;
+  background: currentColor; display: block;
+  transition: transform 250ms cubic-bezier(.4, 0, .2, 1), opacity 150ms ease-out;
+}
+.hb-icon .l1 { top: 4px; }
+.hb-icon .l2 { top: 9px; }
+.hb-icon .l3 { top: 14px; }
+
+.hb-icon.open .l1 { transform: translateY(5px) rotate(45deg); }
+.hb-icon.open .l2 { opacity: 0; transform: scaleX(.4); }
+.hb-icon.open .l3 { transform: translateY(-5px) rotate(-45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-icon span { transition: none; }
+}
+
+/* Sidebar backdrop fade-in */
+.sidebar-backdrop {
+  animation: fade 0.2s ease;
+}
+
+/* Settings modal tab transition */
+.animate-tab-in {
+  animation: fade-up 0.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-backdrop {
+    animation: none;
+  }
+}
+
+/* Navigation Tabs */
+.nav-underline {
+  display: flex;
+  position: relative;
+}
+
+.nav-tab {
+  flex: 1;
+  text-align: center;
+  padding: 12px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: hsl(var(--text-lo));
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  position: relative;
+  transition: color 0.2s;
+}
+
+@media (min-width: 640px) {
+  .nav-tab {
+    font-size: 13px;
+  }
+}
+
+.nav-tab.active {
+  color: hsl(var(--accent));
+}
+
+.tab-underline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: hsl(var(--accent));
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, width;
+  pointer-events: none;
+}
+
+/* Carousel dots */
+.dot-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dot {
+  height: 6px;
+  border-radius: 4px;
+  background: hsl(var(--text-lo) / 0.3);
+  cursor: pointer;
+  transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, transform 0.2s ease;
+  border: none;
+  padding: 0;
+  width: 6px;
+}
+
+.dot:hover {
+  background: hsl(var(--text-lo) / 0.5);
+}
+
+.dot.active {
+  width: 16px;
+  background: hsl(var(--accent) / 0.35);
+  position: relative;
+  overflow: hidden;
+  animation: dot-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes dot-pop {
+  0% { transform: scaleY(1); }
+  40% { transform: scaleY(1.8); }
+  100% { transform: scaleY(1); }
+}
+
+.dot-progress {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: hsl(var(--accent));
+  animation-name: dot-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes dot-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.range-accent {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.range-accent::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, hsl(var(--accent)) var(--fill, 50%), hsl(var(--surface-4)) var(--fill, 50%));
+}
+.range-accent::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: hsl(var(--surface-4));
+}
+.range-accent::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: hsl(var(--accent));
+}
+.range-accent::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 8px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.range-accent::-moz-range-thumb {
+  width: 8px;
+  height: 16px;
+  border: 0;
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* Honour the OS setting for every animation and transition, not just the few that opted in. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
