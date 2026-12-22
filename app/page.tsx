@@ -245,7 +245,7 @@ export default function HomePage() {
             </button>
           </div>
 
-          <main className="relative z-10 flex-1 w-full px-4 sm:px-8 pt-4 sm:pt-6 pb-6">
+          <main className="relative z-10 flex-1 w-full px-4 sm:px-8 pt-4 sm:pt-6 pb-[calc(1.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))]">
             <div className="flex flex-col gap-6 animate-fade-up w-full max-w-[58.5rem] mx-auto">
               <ActiveBanners region={region} events={activeEvents} />
 

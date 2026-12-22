@@ -87,6 +87,21 @@ class CoreTest {
         assertEquals(1, processRecords(history(3) { null }, featured).pulls.first().pullNumber)
     }
 
+    private fun encode(text: String) = text.toByteArray().map {
+        val plain = it.toInt() and 0xff
+        val even = plain xor 0xef
+        (if (even % 2 == 0) even else plain xor 0xa5).toByte()
+    }.toByteArray()
+
+    @Test
+    fun newestLinkIsFoundInAnEncodedOrPlainLog() {
+        fun link(n: Int) = "https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?n=$n"
+        val log = "noise\nopen ${link(1)} end\n${"x".repeat(70_000)}\n\"url\":\"${link(2)}\"\n"
+        assertEquals(link(2), UrlScanner.find { encode(log).inputStream() })
+        assertEquals(link(2), UrlScanner.find { log.byteInputStream() })
+        assertNull(UrlScanner.find { "nothing here".byteInputStream() })
+    }
+
     @Test
     fun conveneUrlIsParsed() {
         val url = "https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record" +

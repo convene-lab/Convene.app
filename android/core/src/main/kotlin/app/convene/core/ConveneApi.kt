@@ -24,8 +24,7 @@ data class ConveneParams(
 
 fun parseConveneUrl(raw: String): ConveneParams? {
     val text = raw.trim()
-    val url = Regex("""https?://[^\s"'<>]*aki-gm-resources[^\s"'<>]*gacha[^\s"'<>]*""", RegexOption.IGNORE_CASE)
-        .findAll(text).lastOrNull()?.value ?: text
+    val url = CONVENE_URL.findAll(text).lastOrNull()?.value ?: text
     val query = if ('?' in url) url.substringAfter('?').substringBefore('#') else url.substringAfter('#', "")
     val params = query.split('&').filter { '=' in it }.associate {
         it.substringBefore('=') to runCatching { URLDecoder.decode(it.substringAfter('='), "UTF-8") }.getOrDefault("")
