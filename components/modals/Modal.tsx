@@ -63,3 +63,35 @@ export function ModalHeader({ title, subtitle, onClose }: ModalHeaderProps) {
     </div>
   );
 }
+
+export function Screen({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  useLockBodyScroll(true);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div data-screen role="dialog" aria-label={title} className="fixed inset-0 z-50 flex flex-col bg-bg animate-fade-up">
+      <div className="flex items-center gap-3 px-4 sm:px-6 pb-2 pt-[calc(0.25rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] border-b border-white/[0.06]">
+        <button
+          onClick={onClose}
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-text-mid hover:text-text-hi bg-surface-2 hover:bg-surface-3 border border-border-mid transition-colors"
+          aria-label="Back"
+        >
+          <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <h2 className="text-sm font-semibold text-text-hi">{title}</h2>
+      </div>
+      <div className="flex-1 overflow-y-auto overscroll-contain pb-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))]">
+        <div className="w-full max-w-lg mx-auto px-4 py-5 space-y-6">{children}</div>
+      </div>
+    </div>
+  );
+}

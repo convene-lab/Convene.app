@@ -29,6 +29,12 @@ jobs:
       - run: npm test
       - run: npm run sync
 
+      - name: Test native core
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :core:test
+
       - name: Restore signing key
         if: env.KEYSTORE_BASE64 != ''
         run: |

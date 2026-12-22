@@ -1,0 +1,12 @@
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    // Android ships org.json, so it is only needed to compile and test here.
+    compileOnly 'org.json:json:20240303'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit:2.2.20'
+}

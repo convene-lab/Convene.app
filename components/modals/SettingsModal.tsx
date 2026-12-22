@@ -12,7 +12,7 @@ import {
   applyImport,
   ParsedImport,
 } from "@/lib/data/importers";
-import { Modal, ModalHeader } from "./Modal";
+import { Screen } from "./Modal";
 import { DownloadIcon, UploadIcon, FlameIcon, StarIcon } from "../icons";
 import { getStoredWinMarker, setStoredWinMarker, WinMarker } from "@/lib/theme";
 import { Region } from "@/lib/domain/region";
@@ -90,101 +90,94 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
     "text-[11px] font-semibold px-4 py-2 rounded-lg whitespace-nowrap text-text-hi bg-surface-4 border border-border-mid hover:border-[hsl(var(--border)/0.4)] transition-colors flex items-center gap-1.5";
 
   return (
-    <>
-      <Modal onClose={close} maxWidth="max-w-lg">
-        <ModalHeader title="Settings" onClose={close} />
+    <Screen title="Settings" onClose={close}>
+      <StorageStat />
 
-        <div className="px-6 py-5 space-y-6 max-h-[75vh] overflow-y-auto">
-          <StorageStat />
+      <SettingsSection title="General">
+        <SettingsRow
+          label="Server"
+          description="Sets banner timing for your region"
+          action={<RegionDropdown region={region} onChange={onRegionChange} />}
+        />
+        <SettingsRow
+          label="Win badge"
+          description="Marks 50/50 wins on 5★ pulls"
+          action={
+            <div className="flex gap-1 p-1 rounded-lg bg-surface-2 border border-border">
+              {([["flame", FlameIcon, "Flame"], ["star", StarIcon, "Sparkle"]] as const).map(([k, Icon, text]) => (
+                <button
+                  key={k}
+                  onClick={() => selectMarker(k)}
+                  aria-pressed={marker === k}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${
+                    marker === k ? "bg-surface-4 text-text-hi" : "text-text-lo hover:text-text-mid"
+                  }`}
+                >
+                  <Icon size={12} />
+                  {text}
+                </button>
+              ))}
+            </div>
+          }
+        />
+      </SettingsSection>
 
-          <SettingsSection title="General">
-            <SettingsRow
-              label="Server"
-              description="Sets banner timing for your region"
-              action={<RegionDropdown region={region} onChange={onRegionChange} />}
-            />
-            <SettingsRow
-              label="Win badge"
-              description="Marks 50/50 wins on 5★ pulls"
-              action={
-                <div className="flex gap-1 p-1 rounded-lg bg-surface-2 border border-border">
-                  {([["flame", FlameIcon, "Flame"], ["star", StarIcon, "Sparkle"]] as const).map(([k, Icon, text]) => (
-                    <button
-                      key={k}
-                      onClick={() => selectMarker(k)}
-                      aria-pressed={marker === k}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${
-                        marker === k ? "bg-surface-4 text-text-hi" : "text-text-lo hover:text-text-mid"
-                      }`}
-                    >
-                      <Icon size={12} />
-                      {text}
-                    </button>
-                  ))}
-                </div>
-              }
-            />
-          </SettingsSection>
-
-          <SettingsSection title="Data">
-            <ImportRow onImported={() => { notifyChange(); close(); }} />
-            <SettingsRow
-              label="Export Profile"
-              description="Create a compact backup of your pull history"
-              action={
-                hasPulls ? (
-                  <button onClick={handleExport} className={outlineBtn}>
-                    <DownloadIcon />
-                    Export
-                  </button>
-                ) : (
-                  <span className="text-[10px] text-text-lo">No data</span>
-                )
-              }
-            />
-            {!confirmClear ? (
-              <SettingsRow
-                label="Clear all data"
-                description="Permanently deletes every pull on this device"
-                action={
-                  <button
-                    onClick={() => setConfirmClear(true)}
-                    disabled={!hasPulls}
-                    className="text-[11px] font-semibold px-4 py-2 rounded-lg whitespace-nowrap text-danger-fg border border-danger/25 bg-danger/5 hover:bg-danger/15 transition-colors flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-danger/5"
-                  >
-                    <TrashIcon />
-                    Clear
-                  </button>
-                }
-              />
+      <SettingsSection title="Data">
+        <ImportRow onImported={() => { notifyChange(); close(); }} />
+        <SettingsRow
+          label="Export Profile"
+          description="Create a compact backup of your pull history"
+          action={
+            hasPulls ? (
+              <button onClick={handleExport} className={outlineBtn}>
+                <DownloadIcon />
+                Export
+              </button>
             ) : (
-              <div className="py-3 space-y-3">
-                <div>
-                  <p className="text-[12px] text-text-hi">Clear all data?</p>
-                  <p className="text-[10px] text-text-mid mt-0.5">This is permanent. Export a profile first if you want a copy.</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setConfirmClear(false)}
-                    className="flex-1 text-[11px] font-semibold px-4 py-2 rounded-lg text-text-mid border border-border-mid bg-surface-2 hover:bg-surface-3 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={performClear}
-                    className="flex-1 text-[11px] font-semibold px-4 py-2 rounded-lg text-white bg-danger hover:bg-danger/90 transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <TrashIcon />
-                    Clear everything
-                  </button>
-                </div>
-              </div>
-            )}
-          </SettingsSection>
-        </div>
-      </Modal>
-
-    </>
+              <span className="text-[10px] text-text-lo">No data</span>
+            )
+          }
+        />
+        {!confirmClear ? (
+          <SettingsRow
+            label="Clear all data"
+            description="Permanently deletes every pull on this device"
+            action={
+              <button
+                onClick={() => setConfirmClear(true)}
+                disabled={!hasPulls}
+                className="text-[11px] font-semibold px-4 py-2 rounded-lg whitespace-nowrap text-danger-fg border border-danger/25 bg-danger/5 hover:bg-danger/15 transition-colors flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-danger/5"
+              >
+                <TrashIcon />
+                Clear
+              </button>
+            }
+          />
+        ) : (
+          <div className="py-3 space-y-3">
+            <div>
+              <p className="text-[12px] text-text-hi">Clear all data?</p>
+              <p className="text-[10px] text-text-mid mt-0.5">This is permanent. Export a profile first if you want a copy.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setConfirmClear(false)}
+                className="flex-1 text-[11px] font-semibold px-4 py-2 rounded-lg text-text-mid border border-border-mid bg-surface-2 hover:bg-surface-3 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={performClear}
+                className="flex-1 text-[11px] font-semibold px-4 py-2 rounded-lg text-white bg-danger hover:bg-danger/90 transition-colors flex items-center justify-center gap-1.5"
+              >
+                <TrashIcon />
+                Clear everything
+              </button>
+            </div>
+          </div>
+        )}
+      </SettingsSection>
+    </Screen>
   );
 }
 

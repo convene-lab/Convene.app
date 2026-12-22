@@ -224,11 +224,7 @@ export default function HomePage() {
       <div className="relative min-h-screen bg-bg flex">
         <div className="flex-1 min-w-0 flex flex-col min-h-screen">
 
-          <div className="sticky top-0 z-[45] flex items-center justify-end gap-2 px-4 sm:px-6 pb-3 pt-[calc(0.75rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] bg-bg border-b border-white/[0.06]">
-            <span className="mr-auto text-sm font-bold text-text-hi tracking-widest">
-              CON<span className="text-accent-fg">VENE</span>
-            </span>
-
+          <div className="sticky top-0 z-[45] flex items-center justify-end gap-2 px-4 sm:px-6 pb-2 pt-[calc(0.25rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] bg-bg border-b border-white/[0.06]">
             <button
                 onClick={() => { setStatus({ type: "idle" }); setModal(true); }}
                 className="btn-solid flex items-center gap-1.5 rounded-lg px-3 h-8 transition-colors"
