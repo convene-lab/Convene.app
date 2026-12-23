@@ -14,7 +14,10 @@ import {
 } from "@/lib/data/importers";
 import { Screen } from "./Modal";
 import { DownloadIcon, UploadIcon, FlameIcon, StarIcon } from "../icons";
-import { getStoredWinMarker, setStoredWinMarker, WinMarker } from "@/lib/theme";
+import {
+  getStoredWinMarker, setStoredWinMarker, WinMarker,
+  getStoredPityBadge, setStoredPityBadge, PityBadge,
+} from "@/lib/theme";
 import { Region } from "@/lib/domain/region";
 import RegionDropdown from "../RegionDropdown";
 import { saveBackup } from "@/lib/native/backup";
@@ -40,6 +43,12 @@ interface SelectedFile {
 export default function SettingsModal({ open, onClose, region, onRegionChange }: Props) {
   const [marker, setMarker] = useState<WinMarker>(getStoredWinMarker);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [badge, setBadge] = useState<PityBadge>(getStoredPityBadge);
+
+  function selectBadge(next: PityBadge) {
+    setBadge(next);
+    setStoredPityBadge(next);
+  }
 
   function selectMarker(next: WinMarker) {
     setMarker(next);
@@ -118,6 +127,26 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
                   }`}
                 >
                   <Icon size={12} />
+                  {text}
+                </button>
+              ))}
+            </div>
+          }
+        />
+        <SettingsRow
+          label="Pity badge"
+          description="Pity number on 5★ icons"
+          action={
+            <div className="flex gap-1 p-1 rounded-lg bg-surface-2 border border-border">
+              {([["circle", "Circle"], ["pill", "Pill"], ["text", "Text"]] as const).map(([k, text]) => (
+                <button
+                  key={k}
+                  onClick={() => selectBadge(k)}
+                  aria-pressed={badge === k}
+                  className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${
+                    badge === k ? "bg-surface-4 text-text-hi" : "text-text-lo hover:text-text-mid"
+                  }`}
+                >
                   {text}
                 </button>
               ))}

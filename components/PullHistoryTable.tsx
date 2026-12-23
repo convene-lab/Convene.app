@@ -5,9 +5,12 @@ import React, { useState, useCallback, useRef, useLayoutEffect, useEffect } from
 import { Pull, BannerType, BannerMap, BANNER_CONFIGS } from "@/lib/domain/types";
 import { getIconSrc } from "@/lib/assets";
 import { ChevronDownIcon, FlameIcon, StarIcon, CheckIcon } from "./icons";
-import { WinMarker, WIN_MARKER_CHANGED, getStoredWinMarker } from "@/lib/theme";
+import {
+  WinMarker, WIN_MARKER_CHANGED, getStoredWinMarker,
+  PityBadge as PityBadgeStyle, PITY_BADGE_CHANGED, getStoredPityBadge,
+} from "@/lib/theme";
+import PityBadge from "./PityBadge";
 import LuckStats from "./LuckStats";
-import PullTimeline from "./PullTimeline";
 
 const PAGE_SIZE = 10;
 
@@ -68,7 +71,6 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
   const [page, setPage] = useState(1);
   const [qualities, setQualities] = useState<Set<number>>(new Set([4, 5]));
   const [tableOpen, setTableOpen] = useState(true);
-  const [viewMode, setViewMode] = useState<"table" | "timeline">("table");
   const [search, setSearch] = useState("");
   const [pityPage, setPityPage] = useState(() => getInitialPityPage(getStoredTab()));
 
@@ -76,6 +78,7 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
   const underlineRef = useRef<HTMLSpanElement | null>(null);
   const firstPaintRef = useRef(true);
   const [marker, setMarker] = useState<WinMarker>("flame");
+  const [badge, setBadge] = useState<PityBadgeStyle>("circle");
   const pityTouchStartX = useRef(0);
   const pityTouchDeltaX = useRef(0);
 
@@ -176,6 +179,13 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
     sync();
     window.addEventListener(WIN_MARKER_CHANGED, sync);
     return () => window.removeEventListener(WIN_MARKER_CHANGED, sync);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setBadge(getStoredPityBadge());
+    sync();
+    window.addEventListener(PITY_BADGE_CHANGED, sync);
+    return () => window.removeEventListener(PITY_BADGE_CHANGED, sync);
   }, []);
 
   useEffect(() => {
@@ -338,7 +348,7 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
                     className="grid gap-3 sm:gap-4 w-full"
                     style={{ gridTemplateColumns: "repeat(auto-fill, minmax(51px, 1fr))" }}
                 >
-                  {fiveStars.map((p) => <FiveStarPill key={p.id} pull={p} marker={marker} />)}
+                  {fiveStars.map((p) => <FiveStarPill key={p.id} pull={p} marker={marker} badge={badge} />)}
                 </div>
             ) : (
                 <p className="text-[11px] text-text-lo">No 5★ pulls yet on this banner</p>
@@ -360,50 +370,15 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
                     style={{ transform: tableOpen ? "rotate(0deg)" : "rotate(-90deg)" } as React.CSSProperties}
                 />
                 <span className="text-[10px] sm:text-[12px] font-semibold text-text-hi">
-                  {viewMode === "timeline" ? "5★ Timeline" : "History Table"}
+                  History Table
                 </span>
               </button>
-             
-            <div className="flex items-center rounded border border-white/[0.06] overflow-hidden divide-x divide-white/[0.06]">
-              {(["table", "timeline"] as const).map((m) => (
-                  <button
-                      key={m}
-                      onClick={() => setViewMode(m)}
-                      aria-pressed={viewMode === m}
-                      aria-label={m === "table" ? "Table view" : "Timeline view"}
-                      title={m === "table" ? "Table view" : "Timeline view"}
-                      className={`w-7 h-6 flex items-center justify-center transition-colors ${
-                          viewMode === m ? "bg-accent/20 text-accent-fg" : "text-text-lo hover:text-text-mid"
-                      }`}
-                  >
-                    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      {m === "table" ? (
-                          <>
-                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                            <line x1="3" y1="15" x2="21" y2="15" />
-                            <line x1="9" y1="10" x2="9" y2="20" />
-                          </>
-                      ) : (
-                          <>
-                            <line x1="6" y1="3" x2="6" y2="21" />
-                            <circle cx="6" cy="7" r="1.6" fill="currentColor" />
-                            <circle cx="6" cy="17" r="1.6" fill="currentColor" />
-                            <line x1="11" y1="7" x2="20" y2="7" />
-                            <line x1="11" y1="17" x2="20" y2="17" />
-                          </>
-                      )}
-                    </svg>
-                  </button>
-              ))}
-            </div>
             </div>
           </div>
 
           <div className={`acc-panel ${tableOpen ? "acc-open" : ""}`}>
             <div className="acc-panel-inner">
-              <div className="relative">
-                <div className={viewMode === "timeline" ? "invisible" : ""} aria-hidden={viewMode === "timeline"}>
+              <div>
                   <div className="px-2.5 sm:px-3 pt-1 pb-2.5 flex items-center gap-2">
                   <label className="relative flex-1 min-w-0 sm:flex-none sm:w-[260px]">
                     <span className="sr-only">Search pulls</span>
@@ -526,12 +501,6 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
                   </div>
               )}
                   </div>
-                </div>
-                {viewMode === "timeline" && (
-                  <div className="absolute inset-0 overflow-y-auto">
-                    <PullTimeline type={tab} pulls={allPulls} />
-                  </div>
-                )}
               </div>
             </div>
           </div>
@@ -630,7 +599,7 @@ function Row({ pull, rank }: { pull: Pull; rank: number }) {
         <td className="px-2 sm:px-4 py-3 text-[10px] font-medium text-text-lo whitespace-nowrap">{rank}</td>
         <td className="pl-4 pr-2 sm:px-4 py-3 overflow-hidden">
           <div className="flex items-center gap-2.5 min-w-0">
-            {is5 && pull.resourceType === "Resonator" && <HeadIcon pull={pull} />}
+            {is5 && <HeadIcon pull={pull} />}
             <span className={`text-[12px] font-medium truncate block ${colorClass}`}>{pull.name}</span>
           </div>
         </td>
@@ -662,11 +631,9 @@ function HeadIcon({ pull }: { pull: Pull }) {
   );
 }
 
-function FiveStarPill({ pull, marker }: { pull: Pull; marker: WinMarker }) {
+function FiveStarPill({ pull, marker, badge }: { pull: Pull; marker: WinMarker; badge: PityBadgeStyle }) {
   const src = getIconSrc(pull);
   const [failed, setFailed] = useState(false);
-  const pity = pull.pityNumber;
-  const badgeColor = pity <= 30 ? "#398557" : pity <= 65 ? "#986E20" : "#D34242";
   return (
       <div className="relative mx-auto" style={{ width: 51 }}>
         <div
@@ -698,12 +665,7 @@ function FiveStarPill({ pull, marker }: { pull: Pull; marker: WinMarker }) {
               {marker === "star" ? <StarIcon size={16} /> : <FlameIcon size={15} />}
             </div>
         )}
-        <div
-            className="absolute -bottom-1 -right-1 flex items-center justify-center w-[22px] h-[22px] rounded-full text-white font-bold tabular-nums border-2 border-surface-2"
-            style={{ fontSize: 10, fontFamily: "var(--font-geist-sans)", background: badgeColor, textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}
-        >
-          {pull.pityNumber}
-        </div>
+        <PityBadge pity={pull.pityNumber} style={badge} />
       </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { CloseIcon } from "../icons";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
@@ -64,8 +64,66 @@ export function ModalHeader({ title, subtitle, onClose }: ModalHeaderProps) {
   );
 }
 
+/** Drag down to dismiss. Only takes over once the sheet is scrolled to the top. */
+function useSwipeToClose(onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let startX = 0, startY = 0, startTime = 0, offset = 0;
+    let mode: "undecided" | "drag" | "ignore" = "ignore";
+    let timer: ReturnType<typeof setTimeout>;
+
+    function start(e: TouchEvent) {
+      const field = (e.target as HTMLElement).closest("input, textarea");
+      mode = e.touches.length === 1 && !field && el!.scrollTop <= 0 ? "undecided" : "ignore";
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = e.timeStamp;
+      offset = 0;
+    }
+    function move(e: TouchEvent) {
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (mode === "undecided" && Math.hypot(dx, dy) > 8) mode = dy > Math.abs(dx) ? "drag" : "ignore";
+      if (mode !== "drag") return;
+      e.preventDefault();
+      offset = Math.max(0, dy);
+      el!.style.transition = "none";
+      el!.style.transform = `translateY(${offset}px)`;
+    }
+    function end(e: TouchEvent) {
+      if (mode !== "drag") return;
+      mode = "ignore";
+      const flick = offset > 30 && offset / (e.timeStamp - startTime) > 0.5;
+      const dismiss = e.type === "touchend" && (offset > el!.offsetHeight * 0.25 || flick);
+      el!.style.transition = "transform 0.2s ease-out";
+      el!.style.transform = dismiss ? "translateY(100%)" : "";
+      if (dismiss) timer = setTimeout(() => close.current(), 200);
+    }
+
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+    };
+  }, []);
+
+  return ref;
+}
+
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useLockBodyScroll(true);
+  const panel = useSwipeToClose(onClose);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -81,6 +139,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       onClick={(e: React.MouseEvent) => e.target === e.currentTarget && onClose()}
     >
       <div
+        ref={panel}
         role="dialog"
         aria-label={title}
         className="modal-panel w-full max-w-md max-h-[92vh] overflow-y-auto overscroll-contain rounded-t-2xl bg-bg border-t border-border-mid px-4 pt-2 pb-[calc(1.25rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))]"
