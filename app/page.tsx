@@ -21,7 +21,8 @@ import ActiveBanners from "@/components/ActiveBanners";
 import { BannerEvent, normalizeManifest } from "@/lib/domain/banner-manifest";
 import { loadBannerManifests } from "@/lib/native/manifest";
 import { onHardwareBack } from "@/lib/native/back";
-import { fetchUrlFromGame, getFetchOnLaunch, shizukuState } from "@/lib/native/shizuku";
+import { onWidgetFetch, updateWidget } from "@/lib/native/widget";
+import { ensureShizukuPermission, fetchUrlFromGame, getFetchOnLaunch, shizukuState } from "@/lib/native/shizuku";
 import { SpinnerIcon, GearIcon, CheckIcon, WarningIcon, InfoIcon, UploadIcon } from "@/components/icons";
 
 export default function HomePage() {
@@ -29,6 +30,7 @@ export default function HomePage() {
   const [modal, setModal] = useState(false);
   const [status, setStatus] = useState<ImportStatus>({ type: "idle" });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const fetchingRef = useRef(false);
   const [region, setRegion] = useState<Region>("asia");
   const [newlyUpdatedBanners, setNewlyUpdatedBanners] = useState<Set<BannerType>>(new Set());
   const [rawBannerEvents, setRawBannerEvents] = useState<BannerEvent[]>([]);
@@ -83,13 +85,19 @@ export default function HomePage() {
     const removeBack = onHardwareBack();
 
     autoFetch();
+    const removeWidgetFetch = onWidgetFetch(widgetFetch);
 
     return () => {
+      removeWidgetFetch();
       window.removeEventListener(CONVENE_STATE_CHANGED, reloadState);
       clearInterval(scheduleTickId);
       removeBack();
     };
   }, []);
+
+  useEffect(() => {
+    if (state) updateWidget(state);
+  }, [state]);
 
   useEffect(() => {
     return loadBannerManifests((raw) => {
@@ -196,13 +204,36 @@ export default function HomePage() {
     }
   }
 
+  async function fetchFromGame(auto: boolean) {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+    try {
+      const url = await fetchUrlFromGame();
+      await handleImport(url, { auto });
+    } finally {
+      fetchingRef.current = false;
+    }
+  }
+
   async function autoFetch() {
     try {
       if (!getFetchOnLaunch() || (await shizukuState()) !== "ready") return;
-      const url = await fetchUrlFromGame();
-      await handleImport(url, { auto: true });
+      await fetchFromGame(true);
     } catch (e) {
       console.warn("Auto-fetch skipped:", e);
+    }
+  }
+
+  // Asked for by the user, so the import sheet shows progress and any error.
+  async function widgetFetch() {
+    setSettingsOpen(false);
+    setStatus({ type: "idle" });
+    setModal(true);
+    try {
+      await ensureShizukuPermission();
+      await fetchFromGame(false);
+    } catch (e) {
+      setStatus({ type: "error", message: e instanceof Error ? e.message : String(e) });
     }
   }
 

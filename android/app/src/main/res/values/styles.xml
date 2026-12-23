@@ -20,4 +20,15 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
     </style>
+
+    <style name="WidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#F3F4F6</item>
+    </style>
+
+    <style name="WidgetLabel" parent="WidgetText">
+        <item name="android:textColor">#A6ACB5</item>
+        <item name="android:textSize">12sp</item>
+    </style>
 </resources>

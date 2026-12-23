@@ -4,4 +4,5 @@
     <string name="title_activity_main">Convene</string>
     <string name="package_name">app.convene.pulls</string>
     <string name="custom_url_scheme">app.convene.pulls</string>
+    <string name="widget_description">Pity and latest 5★</string>
 </resources>
