@@ -1,5 +1,7 @@
 package app.convene.pulls;
 
+import android.content.Intent;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -32,6 +34,17 @@ public class ShizukuLogPlugin extends Plugin {
             return;
         }
         shizuku.requestPermission(granted -> call.resolve(new JSObject().put("granted", granted)));
+    }
+
+    @PluginMethod
+    public void openShizuku(PluginCall call) {
+        Intent intent = getContext().getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
+        if (intent == null) {
+            call.reject("Shizuku isn't installed.");
+            return;
+        }
+        getContext().startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        call.resolve();
     }
 
     @PluginMethod

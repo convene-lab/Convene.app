@@ -64,6 +64,44 @@ export function ModalHeader({ title, subtitle, onClose }: ModalHeaderProps) {
   );
 }
 
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  useLockBodyScroll(true);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="modal-bg fixed inset-0 z-50 flex items-end justify-center"
+      onClick={(e: React.MouseEvent) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-label={title}
+        className="modal-panel w-full max-w-md max-h-[92vh] overflow-y-auto overscroll-contain rounded-t-2xl bg-bg border-t border-border-mid px-4 pt-2 pb-[calc(1.25rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))]"
+      >
+        <div aria-hidden="true" className="mx-auto w-9 h-1 rounded-full bg-surface-4" />
+        <div className="flex items-center justify-between py-3">
+          <h2 className="text-base font-semibold text-text-hi">{title}</h2>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-text-lo bg-surface-2 hover:text-text-hi hover:bg-surface-3 transition-colors"
+            aria-label="Close"
+          >
+            <CloseIcon size={14} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function Screen({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useLockBodyScroll(true);
 

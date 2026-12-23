@@ -21,7 +21,7 @@ import ActiveBanners from "@/components/ActiveBanners";
 import { BannerEvent, normalizeManifest } from "@/lib/domain/banner-manifest";
 import { loadBannerManifests } from "@/lib/native/manifest";
 import { onHardwareBack } from "@/lib/native/back";
-import { fetchUrlFromGame, shizukuReady } from "@/lib/native/shizuku";
+import { fetchUrlFromGame, getFetchOnLaunch, shizukuState } from "@/lib/native/shizuku";
 import { SpinnerIcon, GearIcon, CheckIcon, WarningIcon, InfoIcon, UploadIcon } from "@/components/icons";
 
 export default function HomePage() {
@@ -198,7 +198,7 @@ export default function HomePage() {
 
   async function autoFetch() {
     try {
-      if (!(await shizukuReady())) return;
+      if (!getFetchOnLaunch() || (await shizukuState()) !== "ready") return;
       const url = await fetchUrlFromGame();
       await handleImport(url, { auto: true });
     } catch (e) {

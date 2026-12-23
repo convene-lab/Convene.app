@@ -18,6 +18,10 @@ import { getStoredWinMarker, setStoredWinMarker, WinMarker } from "@/lib/theme";
 import { Region } from "@/lib/domain/region";
 import RegionDropdown from "../RegionDropdown";
 import { saveBackup } from "@/lib/native/backup";
+import { useShizuku } from "@/hooks/useShizuku";
+import {
+  ensureShizukuPermission, getFetchOnLaunch, isNativeApp, openShizuku, setFetchOnLaunch,
+} from "@/lib/native/shizuku";
 
 export const CONVENE_STATE_CHANGED = "convene:stateChanged";
 
@@ -122,6 +126,8 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
         />
       </SettingsSection>
 
+      {isNativeApp() && <ShizukuSection />}
+
       <SettingsSection title="Data">
         <ImportRow onImported={() => { notifyChange(); close(); }} />
         <SettingsRow
@@ -178,6 +184,69 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
         )}
       </SettingsSection>
     </Screen>
+  );
+}
+
+function ShizukuSection() {
+  const { state, refresh } = useShizuku();
+  const [onLaunch, setOnLaunch] = useState(getFetchOnLaunch);
+  const [error, setError] = useState<string | null>(null);
+
+  async function act() {
+    setError(null);
+    try {
+      if (state === "off") await openShizuku();
+      else await ensureShizukuPermission();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+    refresh();
+  }
+
+  function toggle() {
+    setFetchOnLaunch(!onLaunch);
+    setOnLaunch(!onLaunch);
+  }
+
+  const description = {
+    checking: "Checking…",
+    off: "Not running",
+    denied: "Running, access not allowed yet",
+    ready: "Running and allowed",
+  }[state];
+
+  return (
+    <SettingsSection title="Shizuku">
+      <SettingsRow
+        label="Status"
+        description={description}
+        action={
+          state === "ready" ? (
+            <span className="text-[10px] font-semibold px-2.5 py-1 rounded-md border border-success/40 text-success">Ready</span>
+          ) : state === "checking" ? null : (
+            <button onClick={act} className="btn-solid text-[11px] font-semibold px-4 py-2 rounded-lg whitespace-nowrap">
+              {state === "off" ? "Open Shizuku" : "Allow access"}
+            </button>
+          )
+        }
+      />
+      <SettingsRow
+        label="Fetch on launch"
+        description="Get new pulls when the app opens"
+        action={
+          <button
+            role="switch"
+            aria-checked={onLaunch}
+            aria-label="Fetch on launch"
+            onClick={toggle}
+            className={`flex w-10 h-6 p-[3px] rounded-full transition-colors ${onLaunch ? "bg-accent justify-end" : "bg-surface-4 justify-start"}`}
+          >
+            <span className="w-[18px] h-[18px] rounded-full bg-white" />
+          </button>
+        }
+      />
+      {error && <p className="pb-3 text-[11px] text-danger-fg">{error}</p>}
+    </SettingsSection>
   );
 }
 
