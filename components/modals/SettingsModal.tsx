@@ -138,7 +138,7 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
           description="Pity number on 5★ icons"
           action={
             <div className="flex gap-1 p-1 rounded-lg bg-surface-2 border border-border">
-              {([["circle", "Circle"], ["pill", "Pill"], ["text", "Text"]] as const).map(([k, text]) => (
+              {([["circle", "Circle"], ["pill", "Pill"]] as const).map(([k, text]) => (
                 <button
                   key={k}
                   onClick={() => selectBadge(k)}
