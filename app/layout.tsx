@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Convene",
   description: "Personal Wuthering Waves Convene tracker",
-  icons: { icon: "/Logo/favicon.png" },
+  icons: { icon: "/Logo/favicon.png", apple: "/Logo/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
