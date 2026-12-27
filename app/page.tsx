@@ -9,11 +9,11 @@ import {
   BANNER_TYPES,
 } from "@/lib/domain/types";
 import {
-  loadState, saveState, emptyState,
+  loadState, saveState, emptyState, selectAccountFor, activeAccountId,
 } from "@/lib/data/storage";
 import { mergeBannerMaps } from "@/lib/domain/merge";
 import { importConveneHistory } from "@/lib/domain/wuwa";
-import { Region, loadRegion, saveRegion, isRegionUnset, detectRegionFromUid, getRegionalBannerStart, getRegionalBannerEnd } from "@/lib/domain/region";
+import { Region, loadRegion, saveRegion, followRegion, getRegionalBannerStart, getRegionalBannerEnd } from "@/lib/domain/region";
 import PullHistoryTable from "@/components/PullHistoryTable";
 import ImportModal from "@/components/modals/ImportModal";
 import SettingsModal, { CONVENE_STATE_CHANGED } from "@/components/modals/SettingsModal";
@@ -49,7 +49,10 @@ export default function HomePage() {
   }
 
   function reloadState() {
-    setState({ ...loadState() });
+    const s = loadState();
+    setState({ ...s });
+    setRegion(followRegion(s.playerId));
+    setNewlyUpdatedBanners(new Set());
   }
 
   function handleRegionChange(next: Region) {
@@ -67,16 +70,7 @@ export default function HomePage() {
     setState(s);
     if (!s.lastImported) setModal(true);
 
-    // Use the persisted region; if never set and a playerId exists, auto-detect it once.
-    if (isRegionUnset()) {
-      const detected = detectRegionFromUid(s.playerId);
-      if (detected) {
-        saveRegion(detected, "auto");
-        setRegion(detected);
-      }
-    } else {
-      setRegion(loadRegion());
-    }
+    setRegion(followRegion(s.playerId));
 
     window.addEventListener(CONVENE_STATE_CHANGED, reloadState);
 
@@ -128,6 +122,9 @@ export default function HomePage() {
       const fullBanners = { ...emptyState().banners, ...data.banners };
       const fetchedBanners = data.banners as BannerMap;
 
+      const switched = selectAccountFor(data.playerId);
+      const switchedTo = switched ? `Switched to UID ${data.playerId}` : undefined;
+
       // Read from storage, not `state`: auto-fetch runs before state is set.
       const existing = loadState();
       const oldTotalsByBanner: Partial<Record<BannerType, number>> = {};
@@ -150,14 +147,7 @@ export default function HomePage() {
       }
       setStatus({ type: "success", playerId: data.playerId });
 
-      // Auto-set region from the UID on import, unless the user picked one manually.
-      if (isRegionUnset()) {
-        const detected = detectRegionFromUid(data.playerId);
-        if (detected) {
-          saveRegion(detected, "auto");
-          setRegion(detected);
-        }
-      }
+      setRegion(followRegion(data.playerId));
 
       const newByBanner = BANNER_TYPES
           .map((t) => ({ type: t, added: (mergedBanners[t]?.totalPulls ?? 0) - (oldTotalsByBanner[t] ?? 0) }))
@@ -183,7 +173,10 @@ export default function HomePage() {
           showToast({
             type: "success",
             headline: `Imported ${added} new pull${added !== 1 ? "s" : ""}`,
+            detail: switchedTo,
           });
+        } else if (switchedTo) {
+          showToast({ type: "info", headline: switchedTo, detail: "No new pulls found" });
         } else if (!auto) {
           showToast({
             type: "info",
@@ -281,6 +274,7 @@ export default function HomePage() {
               <ActiveBanners region={region} events={activeEvents} />
 
               <PullHistoryTable
+                  key={activeAccountId()}
                   banners={state.banners}
                   empty={!hasPulls}
                   onImport={() => {

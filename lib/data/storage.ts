@@ -3,6 +3,9 @@ import { processRecords, replayPulls } from "../domain/wuwa";
 
 const STATE_KEY  = "wuwa_tracker_state";
 const LEGACY_KEY = "wuwa_tracker_v1";
+const ACCOUNTS_KEY = "convene_accounts";
+// The first account keeps STATE_KEY, so existing data needs no migration.
+const MAIN_ID = "main";
 
 export function emptyState(): TrackerState {
   const banners = {} as BannerMap;
@@ -84,6 +87,103 @@ function coerceState(parsed: unknown): TrackerState {
   };
 }
 
+interface AccountIndex {
+  active: string;
+  ids: string[];
+}
+
+export interface Account {
+  id: string;
+  playerId: string | null;
+  pulls: number;
+  active: boolean;
+}
+
+function keyFor(id: string): string {
+  return id === MAIN_ID ? STATE_KEY : `convene_state_${id}`;
+}
+
+function loadIndex(): AccountIndex {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) ?? "null") as AccountIndex | null;
+    if (parsed && Array.isArray(parsed.ids) && parsed.ids.includes(parsed.active)) return parsed;
+  } catch {
+  }
+  return { active: MAIN_ID, ids: [MAIN_ID] };
+}
+
+function saveIndex(index: AccountIndex): void {
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(index));
+}
+
+function readAccount(id: string): TrackerState {
+  try {
+    const raw = localStorage.getItem(keyFor(id));
+    return raw ? coerceState(JSON.parse(raw)) : emptyState();
+  } catch {
+    return emptyState();
+  }
+}
+
+function countPulls(state: TrackerState): number {
+  return BANNER_TYPES.reduce((sum, t) => sum + (state.banners[t]?.totalPulls ?? 0), 0);
+}
+
+export function activeAccountId(): string {
+  return typeof window === "undefined" ? MAIN_ID : loadIndex().active;
+}
+
+export function listAccounts(): Account[] {
+  if (typeof window === "undefined") return [];
+  migrateLegacyIfNeeded();
+  const { active, ids } = loadIndex();
+  return ids.map((id) => {
+    const state = readAccount(id);
+    return { id, playerId: state.playerId, pulls: countPulls(state), active: id === active };
+  });
+}
+
+export function switchAccount(id: string): void {
+  const index = loadIndex();
+  if (index.ids.includes(id)) saveIndex({ ...index, active: id });
+}
+
+export function addAccount(): string {
+  const index = loadIndex();
+  const id = `${Date.now().toString(36)}${index.ids.length}`;
+  saveIndex({ active: id, ids: [...index.ids, id] });
+  return id;
+}
+
+export function removeAccount(id: string): void {
+  const index = loadIndex();
+  const ids = index.ids.filter((x) => x !== id);
+  if (ids.length === 0 || ids.length === index.ids.length) return;
+  localStorage.removeItem(keyFor(id));
+  saveIndex({ ids, active: index.active === id ? ids[0] : index.active });
+}
+
+/**
+ * Makes the account that owns `playerId` active, creating one if the active
+ * account belongs to someone else. Returns true if the active account changed.
+ */
+export function selectAccountFor(playerId: string | null): boolean {
+  if (!playerId || !/^\d{8,12}$/.test(playerId)) return false;
+  const accounts = listAccounts();
+  const active = accounts.find((a) => a.active);
+  if (active?.playerId === playerId) return false;
+  const owner = accounts.find((a) => a.playerId === playerId);
+  if (owner) {
+    switchAccount(owner.id);
+    return true;
+  }
+  if (!active?.playerId) return false;
+  const empty = accounts.find((a) => !a.playerId && a.pulls === 0);
+  if (empty) switchAccount(empty.id);
+  else addAccount();
+  return true;
+}
+
 // Parsing + coercing the saved state is the expensive part of a load, so
 // reuse the last result while the stored string is unchanged.
 let cachedRaw: string | null = null;
@@ -93,7 +193,7 @@ export function loadState(): TrackerState {
   if (typeof window === "undefined") return emptyState();
   migrateLegacyIfNeeded();
   try {
-    const raw = localStorage.getItem(STATE_KEY);
+    const raw = localStorage.getItem(keyFor(loadIndex().active));
     if (!raw) return emptyState();
     if (raw === cachedRaw && cachedState) return cachedState;
     const parsed = coerceState(JSON.parse(raw));
@@ -109,7 +209,7 @@ export function loadState(): TrackerState {
 export function saveState(state: TrackerState): boolean {
   if (typeof window === "undefined") return false;
   try {
-    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    localStorage.setItem(keyFor(loadIndex().active), JSON.stringify(state));
     return true;
   } catch {
     return false;
@@ -118,7 +218,7 @@ export function saveState(state: TrackerState): boolean {
 
 export function clearState(): void {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(STATE_KEY);
+  localStorage.removeItem(keyFor(loadIndex().active));
 }
 
 export type { BannerType };

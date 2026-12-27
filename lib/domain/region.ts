@@ -109,6 +109,12 @@ export function saveRegion(region: Region, source: "auto" | "manual"): void {
   localStorage.setItem(REGION_SOURCE_KEY, source);
 }
 
+export function followRegion(uid: string | null): Region {
+  const detected = detectRegionFromUid(uid);
+  if (detected && localStorage.getItem(REGION_SOURCE_KEY) !== "manual") saveRegion(detected, "auto");
+  return loadRegion();
+}
+
 /** True if the region has never been set (default is still in effect). */
 export function isRegionUnset(): boolean {
   if (typeof window === "undefined") return true;
