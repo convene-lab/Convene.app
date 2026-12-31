@@ -334,7 +334,7 @@ pre {
 
 /* Solid/filled accent button: full-opacity background, dark text */
 .btn-solid {
-  color: #fff;
+  color: hsl(var(--on-accent, 0 0% 100%));
   border: 1px solid hsl(var(--accent-solid));
   background-color: hsl(var(--accent-solid));
   transition: background-color 0.1s, border-color 0.1s, transform 0.08s, filter 0.1s;
@@ -347,6 +347,17 @@ pre {
 .btn-solid:active {
   transform: scale(0.96);
   filter: brightness(0.95);
+}
+
+/* Pill that squares off while pressed */
+button.btn-morph {
+  border-radius: 1.75rem;
+  transition: border-radius 0.18s ease, filter 0.1s;
+}
+
+button.btn-morph:not(:disabled):active {
+  border-radius: 0.75rem;
+  transform: none;
 }
 
 /* All generic buttons get a press feel */
@@ -545,7 +556,7 @@ button.no-press:not(:disabled):active {
   flex: 1;
   text-align: center;
   padding: 12px 8px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   color: hsl(var(--text-lo));
   cursor: pointer;
@@ -557,7 +568,7 @@ button.no-press:not(:disabled):active {
 
 @media (min-width: 640px) {
   .nav-tab {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 

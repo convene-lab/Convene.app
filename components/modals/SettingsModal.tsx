@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { BANNER_TYPES } from "@/lib/domain/types";
 import {
   loadState, saveState, clearState,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/theme";
 import { Region, REGIONS, REGION_LIST, detectRegionFromUid } from "@/lib/domain/region";
 import { saveBackup } from "@/lib/native/backup";
+import { AppTheme, getStoredTheme, hasSystemColors, setStoredTheme } from "@/lib/native/appTheme";
 import { getFetchOnLaunch, isNativeApp, setFetchOnLaunch } from "@/lib/native/shizuku";
 
 export const CONVENE_STATE_CHANGED = "convene:stateChanged";
@@ -32,7 +33,7 @@ interface Props {
   onRegionChange: (region: Region) => void;
 }
 
-type SheetName = "account" | "server" | "marker" | "badge" | "import" | "clear";
+type SheetName = "account" | "import" | "clear";
 
 interface Detected {
   label: string;
@@ -52,9 +53,15 @@ const MARKERS: { value: WinMarker; label: string; icon: React.ReactNode }[] = [
   { value: "star", label: "Sparkle", icon: <StarIcon size={14} /> },
 ];
 
+const THEMES: { value: AppTheme; label: string }[] = [
+  { value: "convene", label: "Convene" },
+  { value: "you", label: "Material You" },
+];
+
 const BADGES: { value: PityBadge; label: string }[] = [
   { value: "circle", label: "Circle" },
   { value: "pill", label: "Pill" },
+  { value: "tag", label: "Tag" },
 ];
 
 function detectImport(text: string): Detected | null {
@@ -74,6 +81,12 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
   const [onLaunch, setOnLaunch] = useState(getFetchOnLaunch);
   const [picked, setPicked] = useState<PickedFile | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState<AppTheme>(getStoredTheme);
+  const [systemColors, setSystemColors] = useState(false);
+  const [exported, setExported] = useState<string>();
+
+  useEffect(() => { hasSystemColors().then(setSystemColors); }, []);
+  useEffect(() => { if (!open) setExported(undefined); }, [open]);
 
   if (!open) return null;
 
@@ -147,7 +160,11 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
       };
     }
     saveBackup(`convene-backup-${state.playerId ? `${state.playerId}-` : ""}${data.exportedAt}.json`, JSON.stringify(data))
-      .catch((e) => console.warn("Export cancelled:", e));
+      .then((where) => setExported(where ? "Saved" : undefined))
+      .catch((e) => {
+        console.warn("Export failed:", e);
+        setExported("Failed");
+      });
   }
 
   return (
@@ -155,12 +172,39 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
       <Screen title="Settings" onClose={close}>
         <Group>
           <Row icon="account" label="Account" value={current.playerId ?? accountName(current, accounts)} onClick={() => setSheet("account")} />
-          <Row icon="server" label="Server" value={REGIONS[region].label} onClick={() => setSheet("server")} />
+          <SelectRow
+            icon="server"
+            label="Server"
+            options={REGION_LIST.map((r) => ({ value: r.id, label: r.label }))}
+            selected={region}
+            onPick={onRegionChange}
+          />
         </Group>
 
         <Group title="Appearance">
-          <Row icon="win" label="Win badge" value={MARKERS.find((m) => m.value === marker)?.label} onClick={() => setSheet("marker")} />
-          <Row icon="pity" label="Pity badge" value={BADGES.find((b) => b.value === badge)?.label} onClick={() => setSheet("badge")} />
+          {systemColors && (
+            <SelectRow
+              icon="theme"
+              label="Theme"
+              options={THEMES}
+              selected={theme}
+              onPick={(next) => { setTheme(next); setStoredTheme(next); }}
+            />
+          )}
+          <SelectRow
+            icon="win"
+            label="Win badge"
+            options={MARKERS}
+            selected={marker}
+            onPick={(next) => { setMarker(next); setStoredWinMarker(next); }}
+          />
+          <SelectRow
+            icon="pity"
+            label="Pity badge"
+            options={BADGES}
+            selected={badge}
+            onPick={(next) => { setBadge(next); setStoredPityBadge(next); }}
+          />
         </Group>
 
         {isNativeApp() && (
@@ -171,7 +215,7 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
 
         <Group title="Data">
           <Row icon="import" label="Import from file" onClick={() => inputRef.current?.click()} />
-          <Row icon="export" label="Export backup" value={hasPulls ? undefined : "No data"} disabled={!hasPulls} onClick={handleExport} />
+          <Row icon="export" label="Export backup" value={hasPulls ? exported ?? "Downloads/Convene" : "No data"} disabled={!hasPulls} onClick={handleExport} />
           <Row icon="clear" label="Clear pulls" danger disabled={!hasPulls} onClick={() => setSheet("clear")} />
         </Group>
 
@@ -186,36 +230,6 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
 
       {sheet === "account" && <AccountSheet onClose={closeSheet} onChange={notifyChange} />}
 
-      {sheet === "server" && (
-        <ChoiceSheet
-          title="Server"
-          options={REGION_LIST.map((r) => ({ value: r.id, label: r.label }))}
-          selected={region}
-          onPick={(next) => { onRegionChange(next); closeSheet(); }}
-          onClose={closeSheet}
-        />
-      )}
-
-      {sheet === "marker" && (
-        <ChoiceSheet
-          title="Win badge"
-          options={MARKERS}
-          selected={marker}
-          onPick={(next) => { setMarker(next); setStoredWinMarker(next); closeSheet(); }}
-          onClose={closeSheet}
-        />
-      )}
-
-      {sheet === "badge" && (
-        <ChoiceSheet
-          title="Pity badge"
-          options={BADGES}
-          selected={badge}
-          onPick={(next) => { setBadge(next); setStoredPityBadge(next); closeSheet(); }}
-          onClose={closeSheet}
-        />
-      )}
-
       {sheet === "import" && picked && (
         <Sheet title="Import from file" onClose={closeSheet}>
           <p className="text-[12px] font-mono text-text-hi break-all">{picked.name}</p>
@@ -226,7 +240,7 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
           )}
           {picked.error && <p role="alert" className="text-[12px] mt-2 text-danger-fg">{picked.error}</p>}
           {picked.detected && (
-            <button onClick={runImport} className="btn-solid w-full mt-4 py-3 rounded-xl text-[13px] font-semibold">
+            <button onClick={runImport} className="btn-solid btn-morph w-full mt-4 py-3 text-[13px] font-semibold">
               {picked.detected.mode === "replace" ? "Restore" : "Import"}
             </button>
           )}
@@ -250,11 +264,11 @@ export default function SettingsModal({ open, onClose, region, onRegionChange }:
   );
 }
 
-function accountName(account: Account, all: Account[]) {
+export function accountName(account: Account, all: Account[]) {
   return account.playerId ? `UID ${account.playerId}` : `Account ${all.indexOf(account) + 1}`;
 }
 
-function AccountSheet({ onClose, onChange }: { onClose: () => void; onChange: () => void }) {
+export function AccountSheet({ onClose, onChange }: { onClose: () => void; onChange: () => void }) {
   const [accounts, setAccounts] = useState<Account[]>(listAccounts);
   const [removing, setRemoving] = useState<string | null>(null);
 
@@ -275,8 +289,8 @@ function AccountSheet({ onClose, onChange }: { onClose: () => void; onChange: ()
     <Sheet title="Switch account" onClose={onClose}>
       <div className="flex flex-col gap-1">
         {accounts.map((a) => (
-          <div key={a.id} className={`flex items-center gap-2 rounded-xl pr-2 ${a.active ? "bg-accent/10" : ""}`}>
-            <button onClick={() => run(() => switchAccount(a.id))} className="flex-1 min-w-0 text-left px-3 py-3">
+          <div key={a.id} className={`flex items-center gap-2 rounded-xl pr-2 has-[>button:first-child:active]:bg-surface-3 ${a.active ? "bg-accent/10" : ""}`}>
+            <button onClick={() => run(() => switchAccount(a.id))} className="no-press flex-1 min-w-0 text-left px-3 py-3">
               <span className="block text-[13px] font-semibold text-text-hi">{accountName(a, accounts)}</span>
               <span className="block text-[11px] text-text-lo mt-0.5">
                 {removing === a.id ? "Delete this account and its pulls?" : detailOf(a)}
@@ -303,7 +317,7 @@ function AccountSheet({ onClose, onChange }: { onClose: () => void; onChange: ()
             )}
           </div>
         ))}
-        <button onClick={() => run(addAccount)} className="text-left px-3 py-3 rounded-xl border border-dashed border-border-mid mt-1">
+        <button onClick={() => run(addAccount)} className="no-press active:bg-surface-3 text-left px-3 py-3 rounded-xl border border-dashed border-border-mid mt-1">
           <span className="block text-[13px] font-semibold text-text-hi">Add account</span>
           <span className="block text-[11px] text-text-lo mt-0.5">Fetching another UID also adds one</span>
         </button>
@@ -312,30 +326,51 @@ function AccountSheet({ onClose, onChange }: { onClose: () => void; onChange: ()
   );
 }
 
-function ChoiceSheet<T extends string>({ title, options, selected, onPick, onClose }: {
-  title: string;
+function SelectRow<T extends string>({ icon, label, options, selected, onPick }: {
+  icon: GlyphName;
+  label: string;
   options: { value: T; label: string; icon?: React.ReactNode }[];
   selected: T;
   onPick: (value: T) => void;
-  onClose: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    // Back closes the menu, not the whole Settings screen.
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      setOpen(false);
+    }
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
+
   return (
-    <Sheet title={title} onClose={onClose}>
-      <div className="flex flex-col gap-1">
-        {options.map((o) => (
-          <button
-            key={o.value}
-            onClick={() => onPick(o.value)}
-            aria-pressed={o.value === selected}
-            className={`flex items-center gap-3 px-3 min-h-12 rounded-xl text-[13px] font-semibold text-text-hi ${o.value === selected ? "bg-accent/10" : ""}`}
-          >
-            {o.icon}
-            <span className="flex-1 text-left">{o.label}</span>
-            {o.value === selected && <span className="text-accent-fg"><CheckIcon size={16} /></span>}
-          </button>
-        ))}
-      </div>
-    </Sheet>
+    <div className="relative">
+      <Row icon={icon} label={label} value={options.find((o) => o.value === selected)?.label} expanded={open} onClick={() => setOpen(!open)} />
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div role="listbox" aria-label={label} className="absolute right-2 top-[44px] z-20 min-w-[8.5rem] rounded-xl border border-border-mid bg-surface-3 shadow-xl overflow-hidden animate-fade-up">
+            {options.map((o) => (
+              <button
+                key={o.value}
+                role="option"
+                aria-selected={o.value === selected}
+                onClick={() => { onPick(o.value); setOpen(false); }}
+                className={`no-press w-full flex items-center gap-2.5 px-3.5 h-10 text-left text-[14px] active:bg-surface-4 ${o.value === selected ? "bg-accent/10 text-accent-fg font-semibold" : "text-text-hi"}`}
+              >
+                {o.icon}
+                <span className="flex-1">{o.label}</span>
+                {o.value === selected && <CheckIcon size={14} />}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -343,18 +378,19 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
   return (
     <div>
       {title && <p className="text-[11px] font-semibold text-text-lo mb-2 px-1">{title}</p>}
-      <div className="rounded-2xl border border-border bg-surface-2/40 divide-y divide-white/[0.05] overflow-hidden">
+      <div className="rounded-2xl border border-border bg-surface-2/40 divide-y divide-white/[0.05] [&>:first-child_button]:rounded-t-2xl [&>button:first-child]:rounded-t-2xl [&>:last-child_button]:rounded-b-2xl [&>button:last-child]:rounded-b-2xl">
         {children}
       </div>
     </div>
   );
 }
 
-function Row({ icon, label, value, checked, danger, disabled, onClick }: {
+function Row({ icon, label, value, checked, expanded, danger, disabled, onClick }: {
   icon: GlyphName;
   label: string;
   value?: string;
   checked?: boolean;
+  expanded?: boolean;
   danger?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -366,7 +402,9 @@ function Row({ icon, label, value, checked, danger, disabled, onClick }: {
       disabled={disabled}
       role={toggle ? "switch" : undefined}
       aria-checked={checked}
-      className={`w-full flex items-center gap-3 px-3.5 h-[52px] text-left active:bg-surface-3 disabled:opacity-40 ${danger ? "text-danger-fg" : "text-text-hi"}`}
+      aria-expanded={expanded}
+      aria-haspopup={expanded === undefined ? undefined : "listbox"}
+      className={`no-press w-full flex items-center gap-3 px-3.5 h-[52px] text-left active:bg-surface-3 disabled:opacity-40 ${danger ? "text-danger-fg" : "text-text-hi"}`}
     >
       <span className={danger ? "" : "text-text-mid"}><Glyph name={icon} /></span>
       <span className="flex-1 text-[13px]">{label}</span>
@@ -376,7 +414,7 @@ function Row({ icon, label, value, checked, danger, disabled, onClick }: {
           <span className="w-[18px] h-[18px] rounded-full bg-white" />
         </span>
       ) : !danger && !disabled && (
-        <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-text-lo -ml-1">
+        <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`text-text-lo -ml-1 ${expanded === undefined ? "" : expanded ? "-rotate-90" : "rotate-90"}`}>
           <path d="M9 6l6 6-6 6" />
         </svg>
       )}
@@ -387,6 +425,7 @@ function Row({ icon, label, value, checked, danger, disabled, onClick }: {
 const GLYPHS = {
   account: <><circle cx="12" cy="8" r="4" /><path d="M4 20c1-4 5-6 8-6s7 2 8 6" /></>,
   server: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
+  theme: <path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.6-1.3.2-2.5 1.7-2.5H18a3 3 0 003-3C21 7.5 17 3 12 3zM7.5 12h.01M10 7.5h.01M15 7.5h.01" />,
   win: <path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 3 3 4 1-2 2-5 1-9z" />,
   pity: <><circle cx="12" cy="12" r="9" /><path d="M10 9l2-1v8" /></>,
   fetch: <path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5" />,

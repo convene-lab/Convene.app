@@ -5,7 +5,7 @@ import { ImportStatus } from "@/lib/domain/types";
 import { CLIENT_LOG_MAX_BYTES, readConveneUrlFromLog } from "@/lib/data/clientLog";
 import { loadState } from "@/lib/data/storage";
 import { Sheet } from "./Modal";
-import { SpinnerIcon, ChevronDownIcon } from "../icons";
+import { SpinnerIcon } from "../icons";
 import { useShizuku } from "@/hooks/useShizuku";
 import { ensureShizukuPermission, fetchUrlFromGame, openShizuku } from "@/lib/native/shizuku";
 
@@ -31,34 +31,44 @@ function formatLast(iso: string) {
   return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function OptionRow({ icon, title, note, open, onClick }: { icon: string; title: string; note: string; open?: boolean; onClick: () => void }) {
+const BOLT_PATH = "M13 3L5 14h6l-1 7 8-11h-6z";
+
+const TABS = [
+  { id: "fetch", label: "Fetch", icon: BOLT_PATH },
+  { id: "link", label: "Link", icon: LINK_PATH },
+  { id: "file", label: "File", icon: FILE_PATH },
+] as const;
+
+type Tab = (typeof TABS)[number]["id"];
+
+function Icon({ path, size = 15 }: { path: string; size?: number }) {
   return (
-    <button onClick={onClick} aria-expanded={open} className="w-full flex items-center gap-3 px-3.5 py-3 text-left">
-      <span className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg bg-surface-2 border border-border-mid text-text-mid">
-        <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d={icon} />
-        </svg>
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block text-[13px] font-semibold text-text-hi">{title}</span>
-        <span className="block text-[11px] text-text-lo truncate">{note}</span>
-      </span>
-      <span className="text-text-lo" style={{ transform: open ? "none" : "rotate(-90deg)" }}>
-        <ChevronDownIcon />
-      </span>
-    </button>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
   );
 }
+
+function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-3.5 h-11 text-[13px]">
+      <span className="text-text-hi">{label}</span>
+      <span className="text-text-mid truncate">{children}</span>
+    </div>
+  );
+}
+
+const PANEL = "rounded-xl bg-surface border border-white/[0.06]";
 
 export default function ImportModal({ onClose, onImport, status }: Props) {
   const { state: shizuku, refresh } = useShizuku();
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [pasteOpen, setPasteOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("fetch");
   const [url, setUrl] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [scan, setScan] = useState<Scan>({ state: "idle" });
-  const [lastImported] = useState(() => loadState().lastImported);
+  const [{ lastImported, playerId }] = useState(loadState);
   const inputRef = useRef<HTMLInputElement>(null);
   const scanId = useRef(0);
 
@@ -123,53 +133,74 @@ export default function ImportModal({ onClose, onImport, status }: Props) {
             </p>
           )}
 
-          <div className="rounded-xl bg-surface border border-white/[0.06] p-3.5 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-semibold text-text-hi">Fetch with Shizuku</p>
-              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${BADGE[shizuku].tone}`}>{BADGE[shizuku].text}</span>
-            </div>
-            <p className="text-[12px] leading-normal text-text-mid [&_b]:font-semibold [&_b]:text-text-hi">
-              {shizuku === "off" ? "Start Shizuku, then come back here."
-                : shizuku === "denied" ? "Allow Convene to use Shizuku."
-                : <>Open <b>Convene → History</b> in the game, then fetch.</>}
-            </p>
-            <button
-              onClick={primaryAction}
-              disabled={fetching || shizuku === "checking"}
-              className="btn-solid h-11 rounded-lg text-[13px] font-semibold disabled:opacity-40"
-            >
-              {shizuku === "off" ? "Open Shizuku" : shizuku === "denied" ? "Allow access" : fetching ? "Fetching…" : "Fetch pulls"}
-            </button>
-            {lastImported && <p className="text-center text-[11px] text-text-lo">Last import: {formatLast(lastImported)}</p>}
+          <div role="tablist" className={`${PANEL} grid grid-cols-3 gap-1 p-1`}>
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={tab === t.id}
+                onClick={() => setTab(t.id)}
+                className={`flex items-center justify-center gap-2 h-9 rounded-lg text-[13px] font-semibold ${tab === t.id ? "bg-surface-3 text-text-hi" : "text-text-lo"}`}
+              >
+                <span className={tab === t.id ? "text-accent-fg" : ""}><Icon path={t.icon} /></span>
+                {t.label}
+              </button>
+            ))}
           </div>
 
-          <div className="rounded-xl bg-surface border border-white/[0.06] divide-y divide-white/[0.06]">
-            <div>
-              <OptionRow icon={LINK_PATH} title="Paste a link" note="If you already copied it" open={pasteOpen} onClick={() => setPasteOpen((o) => !o)} />
-              {pasteOpen && (
-                <div className="px-3.5 pb-3.5 flex flex-col gap-2">
-                  <input
-                    type="text"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && importLink()}
-                    autoFocus
-                    placeholder="https://aki-gm-resources..."
-                    className="w-full text-[12px] font-mono px-3 h-10 rounded-lg outline-none bg-bg border border-border-mid text-text-hi placeholder:text-text-lo/50 focus:border-accent/40"
-                  />
-                  <button onClick={importLink} disabled={!url.trim()} className="btn-solid h-10 rounded-lg text-[12px] font-semibold disabled:opacity-35">
-                    Import
-                  </button>
-                </div>
-              )}
-            </div>
-            <OptionRow
-              icon={FILE_PATH}
-              title="Upload Client.log"
-              note={scan.state === "scanning" ? `Scanning ${fileName}…` : fileName ?? "Pick the file yourself"}
-              onClick={() => inputRef.current?.click()}
-            />
-          </div>
+          {tab === "fetch" && (
+            <>
+              <div className={`${PANEL} divide-y divide-white/[0.06]`}>
+                <InfoRow label="Shizuku">
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${BADGE[shizuku].tone}`}>{BADGE[shizuku].text}</span>
+                </InfoRow>
+                <InfoRow label="Last import">{lastImported ? formatLast(lastImported) : "Never"}</InfoRow>
+                {playerId && <InfoRow label="Account">UID {playerId}</InfoRow>}
+              </div>
+              <p className="text-center text-[12px] leading-normal text-text-mid py-1 [&_b]:font-semibold [&_b]:text-text-hi">
+                {shizuku === "off" ? "Start Shizuku, then come back here."
+                  : shizuku === "denied" ? "Allow Convene to use Shizuku."
+                  : <>Open <b>Convene → History</b> in the game, then fetch.</>}
+              </p>
+              <button
+                onClick={primaryAction}
+                disabled={fetching || shizuku === "checking"}
+                className="btn-solid btn-morph h-12 text-[14px] font-semibold disabled:opacity-40"
+              >
+                {shizuku === "off" ? "Open Shizuku" : shizuku === "denied" ? "Allow access" : fetching ? "Fetching…" : "Fetch pulls"}
+              </button>
+            </>
+          )}
+
+          {tab === "link" && (
+            <>
+              <input
+                type="text"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && importLink()}
+                placeholder="https://aki-gm-resources..."
+                aria-label="Convene history link"
+                className="w-full text-[13px] font-mono px-3 h-12 rounded-xl outline-none bg-surface border border-border-mid text-text-hi placeholder:text-text-lo/50 focus:border-accent/40"
+              />
+              <p className="text-center text-[12px] text-text-mid py-1">Paste the history link you copied.</p>
+              <button onClick={importLink} disabled={!url.trim()} className="btn-solid btn-morph h-12 text-[14px] font-semibold disabled:opacity-35">
+                Import
+              </button>
+            </>
+          )}
+
+          {tab === "file" && (
+            <>
+              <div className={`${PANEL} px-3.5 py-5 text-center text-[13px] text-text-hi break-all`}>
+                {scan.state === "scanning" ? `Scanning ${fileName}…` : fileName ?? "No file picked"}
+              </div>
+              <p className="text-center text-[12px] text-text-mid py-1">Pick the game&apos;s Client.log yourself.</p>
+              <button onClick={() => inputRef.current?.click()} className="btn-solid btn-morph h-12 text-[14px] font-semibold">
+                Upload Client.log
+              </button>
+            </>
+          )}
           <input
             ref={inputRef}
             type="file"

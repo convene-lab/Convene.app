@@ -9,10 +9,34 @@ interface PityWidgetPlugin {
 
 const PityWidget = registerPlugin<PityWidgetPlugin>("PityWidget");
 
+async function readArt(icon: string): Promise<string | undefined> {
+  const res = await fetch(`/${icon}`);
+  if (!res.ok) return undefined;
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function send(state: TrackerState) {
+  const snapshot = widgetSnapshot(state);
+  for (const banner of [snapshot.resonator, snapshot.weapon]) {
+    if (!banner.latest?.icon) continue;
+    const art = await readArt(banner.latest.icon).catch(() => undefined);
+    if (art) Object.assign(banner.latest, { art });
+  }
+  await PityWidget.update({ snapshot: JSON.stringify(snapshot) });
+}
+
+// Queued so a slow earlier update can't overwrite a newer one.
+let queue: Promise<void> = Promise.resolve();
+
 export function updateWidget(state: TrackerState): void {
   if (!Capacitor.isNativePlatform()) return;
-  PityWidget.update({ snapshot: JSON.stringify(widgetSnapshot(state)) })
-    .catch((e) => console.warn("Widget update failed:", e));
+  queue = queue.then(() => send(state)).catch((e) => console.warn("Widget update failed:", e));
 }
 
 /** The widget's refresh button opens the app and asks it to fetch. */

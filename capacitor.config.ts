@@ -7,6 +7,8 @@ const config: CapacitorConfig = {
   backgroundColor: "#0b0d0f",
   plugins: {
     SystemBars: { style: "DARK" },
+    // Updates come from this repo's releases. Empty URLs stop the plugin contacting Capgo's servers.
+    CapacitorUpdater: { autoUpdate: false, statsUrl: "", updateUrl: "", channelUrl: "" },
   },
 };
 

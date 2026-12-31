@@ -1,10 +1,18 @@
 import { Capacitor } from "@capacitor/core";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
+import { Device } from "./device";
 
-export async function saveBackup(name: string, json: string): Promise<void> {
-  // Android's WebView ignores <a download>, so hand the file to the share sheet.
+/** Returns where the file went, or nothing when the share sheet or browser handled it. */
+export async function saveBackup(name: string, json: string): Promise<string | void> {
   if (Capacitor.isNativePlatform()) {
+    try {
+      await Device.saveDownload({ name, data: json });
+      return "Downloads/Convene";
+    } catch (e) {
+      if ((e as { code?: string }).code !== "UNSUPPORTED") throw e;
+    }
+    // Android 8 and 9 would need a storage permission, so they keep the share sheet.
     const { uri } = await Filesystem.writeFile({
       path: name,
       data: json,

@@ -9,27 +9,30 @@ import {
   BANNER_TYPES,
 } from "@/lib/domain/types";
 import {
-  loadState, saveState, emptyState, selectAccountFor, activeAccountId,
+  loadState, saveState, emptyState, selectAccountFor, activeAccountId, listAccounts,
 } from "@/lib/data/storage";
 import { mergeBannerMaps } from "@/lib/domain/merge";
 import { importConveneHistory } from "@/lib/domain/wuwa";
 import { Region, loadRegion, saveRegion, followRegion, getRegionalBannerStart, getRegionalBannerEnd } from "@/lib/domain/region";
 import PullHistoryTable from "@/components/PullHistoryTable";
 import ImportModal from "@/components/modals/ImportModal";
-import SettingsModal, { CONVENE_STATE_CHANGED } from "@/components/modals/SettingsModal";
+import SettingsModal, { AccountSheet, accountName, CONVENE_STATE_CHANGED } from "@/components/modals/SettingsModal";
 import ActiveBanners from "@/components/ActiveBanners";
 import { BannerEvent, normalizeManifest } from "@/lib/domain/banner-manifest";
 import { loadBannerManifests } from "@/lib/native/manifest";
 import { onHardwareBack } from "@/lib/native/back";
 import { onWidgetFetch, updateWidget } from "@/lib/native/widget";
+import { watchTheme } from "@/lib/native/appTheme";
+import { applyPendingUpdate, checkForUpdate, markAppReady } from "@/lib/native/updater";
 import { ensureShizukuPermission, fetchUrlFromGame, getFetchOnLaunch, shizukuState } from "@/lib/native/shizuku";
-import { SpinnerIcon, GearIcon, CheckIcon, WarningIcon, InfoIcon, UploadIcon } from "@/components/icons";
+import { SpinnerIcon, GearIcon, CheckIcon, WarningIcon, InfoIcon, UploadIcon, ChevronDownIcon } from "@/components/icons";
 
 export default function HomePage() {
   const [state, setState] = useState<TrackerState | null>(null);
   const [modal, setModal] = useState(false);
   const [status, setStatus] = useState<ImportStatus>({ type: "idle" });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [accountsOpen, setAccountsOpen] = useState(false);
   const fetchingRef = useRef(false);
   const [region, setRegion] = useState<Region>("asia");
   const [newlyUpdatedBanners, setNewlyUpdatedBanners] = useState<Set<BannerType>>(new Set());
@@ -63,6 +66,9 @@ export default function HomePage() {
 
 
   useEffect(() => {
+    markAppReady();
+    if (applyPendingUpdate()) return;
+
     // Set state after mount, not in a lazy useState initializer: loadState() reads
     // localStorage, which doesn't exist during SSR and would cause a hydration mismatch.
     const s = loadState();
@@ -77,8 +83,16 @@ export default function HomePage() {
     // Re-tick so a phase boundary crossed while the app is open rolls over.
     const scheduleTickId = setInterval(() => setFetchedAt(Date.now()), 60_000);
     const removeBack = onHardwareBack();
+    const removeTheme = watchTheme();
 
     autoFetch();
+    checkForUpdate().then((result) => {
+      if (result === "downloaded") {
+        showToast({ type: "info", headline: "Update downloaded", detail: "It applies the next time you open the app." });
+      } else if (result === "apk") {
+        showToast({ type: "info", headline: "New APK available", detail: "This update has to be installed from GitHub Releases." });
+      }
+    }).catch((e) => console.warn("Update check failed:", e));
     const removeWidgetFetch = onWidgetFetch(widgetFetch);
 
     return () => {
@@ -86,6 +100,7 @@ export default function HomePage() {
       window.removeEventListener(CONVENE_STATE_CHANGED, reloadState);
       clearInterval(scheduleTickId);
       removeBack();
+      removeTheme();
     };
   }, []);
 
@@ -240,6 +255,9 @@ export default function HomePage() {
         </div>
     );
 
+  const accounts = listAccounts();
+  const account = accounts.find((a) => a.active) ?? accounts[0];
+
   const hasPulls = BANNER_TYPES.some(
       (t: BannerType) => (state.banners[t]?.totalPulls ?? 0) > 0
   );
@@ -248,15 +266,15 @@ export default function HomePage() {
       <div className="relative min-h-screen bg-bg flex">
         <div className="flex-1 min-w-0 flex flex-col min-h-screen">
 
-          <div className="sticky top-0 z-[45] flex items-center justify-end gap-2 px-4 sm:px-6 pb-2 pt-[calc(0.25rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] bg-bg border-b border-white/[0.06]">
+          <div className="sticky top-0 z-[45] flex items-center justify-between gap-2 px-4 sm:px-6 pb-2 pt-[calc(0.25rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] bg-bg border-b border-white/[0.06]">
             <button
-                onClick={() => { setStatus({ type: "idle" }); setModal(true); }}
-                className="btn-solid flex items-center gap-1.5 rounded-lg px-3 h-8 transition-colors"
-                title="Import Convene History"
-                aria-label="Import Convene History"
+                onClick={() => setAccountsOpen(true)}
+                className="flex items-center gap-1.5 min-w-0 rounded-lg px-3 h-8 text-text-hi bg-surface-2 border border-border-mid"
+                aria-label="Switch account"
+                aria-haspopup="dialog"
             >
-              <UploadIcon size={13} className="text-current shrink-0" />
-              <span className="text-[11px] font-semibold whitespace-nowrap">Import</span>
+              <span className="text-[11px] font-semibold truncate">{accountName(account, accounts)}</span>
+              <ChevronDownIcon />
             </button>
 
             <button
@@ -269,7 +287,7 @@ export default function HomePage() {
             </button>
           </div>
 
-          <main className="relative z-10 flex-1 w-full px-4 sm:px-8 pt-4 sm:pt-6 pb-[calc(1.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))]">
+          <main className="relative z-10 flex-1 w-full px-4 sm:px-8 pt-4 sm:pt-6 pb-[calc(6rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))]">
             <div className="flex flex-col gap-6 animate-fade-up w-full max-w-[58.5rem] mx-auto">
               <ActiveBanners region={region} events={activeEvents} />
 
@@ -287,6 +305,21 @@ export default function HomePage() {
           </main>
         </div>
 
+        {hasPulls && (
+            <button
+                onClick={() => { setStatus({ type: "idle" }); setModal(true); }}
+                className="btn-solid btn-morph fixed z-40 right-4 bottom-[calc(1.25rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] flex items-center gap-2 px-5 h-14 shadow-xl"
+                aria-label="Import Convene History"
+            >
+              <UploadIcon size={18} className="text-current shrink-0" />
+              <span className="text-[13px] font-semibold">Import</span>
+            </button>
+        )}
+
+        {accountsOpen && (
+            <AccountSheet onClose={() => setAccountsOpen(false)} onChange={reloadState} />
+        )}
+
         {modal && (
             <ImportModal
                 onClose={() => setModal(false)}
@@ -303,7 +336,7 @@ export default function HomePage() {
         />
 
         {toast && (
-            <div key={toast.id} className="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-[60] animate-fade-up pointer-events-none">
+            <div key={toast.id} className="fixed bottom-24 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-[60] animate-fade-up pointer-events-none">
               <div
                   className={`flex gap-3 pl-3.5 pr-4 py-3 rounded-lg shadow-xl bg-surface-3 border border-border border-l-4 ${toast.type === "warning"
                       ? "border-l-warn"

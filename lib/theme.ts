@@ -13,7 +13,7 @@ export function setStoredWinMarker(marker: WinMarker) {
   window.dispatchEvent(new Event(WIN_MARKER_CHANGED));
 }
 
-export type PityBadge = "circle" | "pill";
+export type PityBadge = "circle" | "pill" | "tag";
 
 const PITY_BADGE_KEY = "convene_pity_badge";
 export const PITY_BADGE_CHANGED = "convene:pityBadgeChanged";
@@ -21,7 +21,7 @@ export const PITY_BADGE_CHANGED = "convene:pityBadgeChanged";
 export function getStoredPityBadge(): PityBadge {
   if (typeof window === "undefined") return "circle";
   const stored = localStorage.getItem(PITY_BADGE_KEY);
-  return stored === "pill" ? "pill" : "circle";
+  return stored === "pill" || stored === "tag" ? stored : "circle";
 }
 
 export function setStoredPityBadge(badge: PityBadge) {

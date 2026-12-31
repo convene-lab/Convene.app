@@ -16,6 +16,7 @@ import android.graphics.Shader
 import android.net.Uri
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import android.util.Base64
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -82,7 +83,7 @@ class PityWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.latest_pity, latest?.optInt("pity")?.toString() ?: "")
             views.setViewVisibility(R.id.latest_unit, if (latest == null) View.GONE else View.VISIBLE)
 
-            val portrait = latest?.optString("icon")?.let { portrait(context, it) }
+            val portrait = latest?.let { portrait(context, it) }
             views.setViewVisibility(R.id.portrait, if (portrait == null) View.GONE else View.VISIBLE)
             portrait?.let { views.setImageViewBitmap(R.id.portrait, it) }
 
@@ -127,11 +128,19 @@ class PityWidgetProvider : AppWidgetProvider() {
             return "Updated $date, $time"
         }
 
-        /** Icons are the web app's own files, packaged under assets/public. */
-        private fun portrait(context: Context, icon: String): Bitmap? {
+        /** The app sends the image itself, so art added by a web update shows too. */
+        private fun portrait(context: Context, latest: JSONObject): Bitmap? {
+            val art = latest.optString("art")
             val source = try {
-                context.assets.open("public/$icon").use { BitmapFactory.decodeStream(it) }
+                if (art.isNotEmpty()) {
+                    val bytes = Base64.decode(art, Base64.DEFAULT)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                } else {
+                    context.assets.open("public/${latest.optString("icon")}").use { BitmapFactory.decodeStream(it) }
+                }
             } catch (e: IOException) {
+                null
+            } catch (e: IllegalArgumentException) {
                 null
             } ?: return null
 

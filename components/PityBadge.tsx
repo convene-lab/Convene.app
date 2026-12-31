@@ -1,7 +1,8 @@
 import React from "react";
 import type { PityBadge as Style } from "@/lib/theme";
 
-const color = (pity: number) => (pity <= 30 ? "#398557" : pity <= 65 ? "#986E20" : "#D34242");
+const tier = (pity: number) => (pity <= 30 ? 0 : pity <= 65 ? 1 : 2);
+const SOLID = ["#398557", "#986E20", "#D34242"];
 
 /** Drawn as SVG so the number stays centred whatever the WebView's line metrics are. */
 function Label({ pity, width, height }: { pity: number; width: number; height: number }) {
@@ -14,8 +15,9 @@ function Label({ pity, width, height }: { pity: number; width: number; height: n
 
 export default function PityBadge({ pity, style }: { pity: number; style: Style }) {
   const pill = style === "pill";
-  const width = pill ? 30 : 22;
-  const height = pill ? 17 : 22;
+  const tag = style === "tag";
+  const width = pill ? 30 : tag ? 26 : 22;
+  const height = pill ? 17 : tag ? 20 : 22;
   return (
     <svg
       data-pity-badge
@@ -25,7 +27,7 @@ export default function PityBadge({ pity, style }: { pity: number; style: Style 
       role="img"
       aria-label={`Pity ${pity}`}
     >
-      <rect x={1} y={1} width={width - 2} height={height - 2} rx={(height - 2) / 2} fill={color(pity)} stroke="hsl(var(--surface-2))" strokeWidth={2} />
+      <rect x={1} y={1} width={width - 2} height={height - 2} rx={tag ? 7 : (height - 2) / 2} fill={SOLID[tier(pity)]} stroke="hsl(var(--surface-2))" strokeWidth={2} />
       <Label pity={pity} width={width} height={height} />
     </svg>
   );

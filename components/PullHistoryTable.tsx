@@ -233,7 +233,7 @@ export default function PullHistoryTable({ banners, empty, onImport, newlyUpdate
           <p className="text-[14px] font-semibold text-text-hi">No pulls yet</p>
           <p className="text-[12px] text-text-lo mt-1">Import your Convene history to start tracking pity.</p>
           {onImport && (
-              <button onClick={onImport} className="btn-solid mt-5 text-[12px] font-semibold px-5 py-2.5 rounded-lg">
+              <button onClick={onImport} className="btn-solid btn-morph mt-5 text-[12px] font-semibold px-5 py-2.5">
                 Import pulls
               </button>
           )}
