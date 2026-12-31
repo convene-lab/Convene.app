@@ -22,6 +22,7 @@ import { BannerEvent, normalizeManifest } from "@/lib/domain/banner-manifest";
 import { loadBannerManifests } from "@/lib/native/manifest";
 import { onHardwareBack } from "@/lib/native/back";
 import { onWidgetFetch, updateWidget } from "@/lib/native/widget";
+import { watchPressMorph } from "@/lib/pressMorph";
 import { watchTheme } from "@/lib/native/appTheme";
 import { applyPendingUpdate, checkForUpdate, markAppReady } from "@/lib/native/updater";
 import { ensureShizukuPermission, fetchUrlFromGame, getFetchOnLaunch, shizukuState } from "@/lib/native/shizuku";
@@ -84,6 +85,7 @@ export default function HomePage() {
     const scheduleTickId = setInterval(() => setFetchedAt(Date.now()), 60_000);
     const removeBack = onHardwareBack();
     const removeTheme = watchTheme();
+    const removeMorph = watchPressMorph();
 
     autoFetch();
     checkForUpdate().then((result) => {
@@ -101,6 +103,7 @@ export default function HomePage() {
       clearInterval(scheduleTickId);
       removeBack();
       removeTheme();
+      removeMorph();
     };
   }, []);
 
@@ -308,7 +311,7 @@ export default function HomePage() {
         {hasPulls && (
             <button
                 onClick={() => { setStatus({ type: "idle" }); setModal(true); }}
-                className="btn-solid btn-morph fixed z-40 right-4 bottom-[calc(1.25rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] flex items-center gap-2 px-5 h-14 shadow-xl"
+                className="btn-solid btn-morph fixed z-40 right-4 bottom-[calc(1.25rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] flex items-center gap-2 px-5 h-14 shadow-xl [--pill:1.75rem]"
                 aria-label="Import Convene History"
             >
               <UploadIcon size={18} className="text-current shrink-0" />

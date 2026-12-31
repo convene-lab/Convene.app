@@ -349,15 +349,27 @@ pre {
   filter: brightness(0.95);
 }
 
-/* Pill that squares off while pressed */
-button.btn-morph {
-  border-radius: 1.75rem;
-  transition: border-radius 0.18s ease, filter 0.1s;
+/* Pill that squares off while pressed. The doubled class outranks the generic button rules. */
+button.btn-morph.btn-morph {
+  border-radius: var(--pill, 1.5rem);
+  transform: none;
+  transition: border-radius 0.2s cubic-bezier(0.2, 0, 0, 1), filter 0.2s;
 }
 
-button.btn-morph:not(:disabled):active {
+button.btn-morph.btn-morph.is-pressed {
   border-radius: 0.75rem;
-  transform: none;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* All generic buttons get a press feel */
@@ -556,7 +568,7 @@ button.no-press:not(:disabled):active {
   flex: 1;
   text-align: center;
   padding: 12px 8px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   color: hsl(var(--text-lo));
   cursor: pointer;
@@ -568,7 +580,7 @@ button.no-press:not(:disabled):active {
 
 @media (min-width: 640px) {
   .nav-tab {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 
